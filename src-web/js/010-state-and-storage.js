@@ -77,7 +77,7 @@ if(!Array.isArray(S.bMoves)) S.bMoves=[];
    [data-notr] keeps a subtree as it is (names of languages, the person's own words where it matters). */
 if(!['eg','ar','en'].includes(S.lang)) delete S.lang;
 const LANG_NAMES=Object.fromEntries(['eg','ar','en'].map(k=>[k,I18N[k].name]));
-const LANG= S.lang || (/^ar\b/i.test(navigator.language||'')?'eg':'en');
+const LANG= S.lang || 'ar';
 /* The dictionary is its own <script> before this one. If it is ever missing or broken (on Android a script the page does not know is
    blocked), the app must still open: it just shows Egyptian Arabic. */
 
@@ -185,8 +185,8 @@ if(!S.pays.some(x=>x.id==='cash')) S.pays.unshift({...PAYS[0]});
 let PAY={}; const syncPays=()=>{PAY=Object.fromEntries(S.pays.map(x=>[x.id,x])); if(!PAY[S.lastPay]) S.lastPay='cash'}; syncPays();
 const payOf=x=>PAY[x.pay]?x.pay:'cash';
 if(!S.fixedLog||typeof S.fixedLog!=='object') S.fixedLog={};
-if(!S.currency) S.currency='EGP';
-const CURRENCIES=[{id:'EGP',s:'ج.م',n:'جنيه مصري'},{id:'SAR',s:'ر.س',n:'ريال سعودي'},{id:'AED',s:'د.إ',n:'درهم إماراتي'},{id:'KWD',s:'د.ك',n:'دينار كويتي'},{id:'QAR',s:'ر.ق',n:'ريال قطري'},{id:'BHD',s:'د.ب',n:'دينار بحريني'},{id:'OMR',s:'ر.ع',n:'ريال عماني'},{id:'JOD',s:'د.أ',n:'دينار أردني'},{id:'DZD',s:'د.ج',n:'دينار جزائري'},{id:'SDG',s:'ج.س',n:'جنيه سوداني'},{id:'USD',s:'$',n:'دولار أمريكي'},{id:'EUR',s:'€',n:'يورو'},{id:'GBP',s:'£',n:'جنيه إسترليني'},{id:'ILS',s:'₪',n:'شيكل'},{id:'TRY',s:'TRY',n:'ليرة تركية'},{id:'SYP',s:'SYP',n:'ليرة سورية'},{id:'LBP',s:'LBP',n:'ليرة لبنانية'}];
+if(!S.currency) S.currency='SYP';
+const CURRENCIES=[{id:'EGP',s:'ج.م',n:'جنيه مصري'},{id:'SAR',s:'ر.س',n:'ريال سعودي'},{id:'AED',s:'د.إ',n:'درهم إماراتي'},{id:'KWD',s:'د.ك',n:'دينار كويتي'},{id:'QAR',s:'ر.ق',n:'ريال قطري'},{id:'BHD',s:'د.ب',n:'دينار بحريني'},{id:'OMR',s:'ر.ع',n:'ريال عماني'},{id:'JOD',s:'د.أ',n:'دينار أردني'},{id:'DZD',s:'د.ج',n:'دينار جزائري'},{id:'SDG',s:'ج.س',n:'جنيه سوداني'},{id:'USD',s:'$',n:'دولار أمريكي'},{id:'EUR',s:'€',n:'يورو'},{id:'GBP',s:'£',n:'جنيه إسترليني'},{id:'ILS',s:'₪',n:'شيكل'},{id:'TRY',s:'TRY',n:'ليرة تركية'},{id:'SYP',s:'ل.س',n:'ليرة سورية جديدة'},{id:'LBP',s:'LBP',n:'ليرة لبنانية'}];
 const CS=()=>(CURRENCIES.find(c=>c.id===S.currency)||CURRENCIES[0]).s;
 /* Currencies the person adds himself (Settings ▸ بياناتي ▸ عملة تانية): any currency that has a rate in rates.json, so the conversion is real.
    They live in S.curs (codes only) and are pushed into CURRENCIES, so every screen, account and backup sees them like the built-in ones. */
@@ -489,7 +489,7 @@ function ratesRefresh(force,cb){
   if(AB&&AB.ratesRefresh){AB.ratesRefresh(!!force); return}
   /* the web version has no CSP in the way, so it can read the file itself */
   try{ const ctl=new AbortController(); setTimeout(()=>ctl.abort(),8000);
-    fetch('https://raw.githubusercontent.com/newmatrix/Maleem/main/rates.json?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:ctl.signal})
+    fetch('https://offline.invalid/rates.json?t='+Math.floor(Date.now()/60000),{cache:'no-store',signal:ctl.signal})
       .then(r=>{ if(!r.ok){RT.err='http'; RT.why='http'+r.status; return null} return r.json() }).then(j=>{ if(j){ if(ratesLoad({data:j,checkedAt:Date.now()})) setTimeout(()=>{try{curFixPending()}catch(e){}},0); else RT.err='bad' } ratesDone() }).catch(e=>{RT.err='net'; RT.why=(e&&e.name==='AbortError')?'timeout8':String((e&&e.message)||e).slice(0,40); ratesDone()});
   }catch(e){ratesDone()}
 }
@@ -524,7 +524,7 @@ curMerge([]); // the currencies this person added, before anything is checked ag
   {const cs=arr(S.cats).map(cleanCat).filter(Boolean); S.cats=cs.length?cs:CATS.map(c=>({...c})); syncCats()}
   {const ps=arr(S.pays).map(cleanPay).filter(Boolean); S.pays=ps.length?ps:PAYS.map(x=>({...x})); if(!S.pays.some(x=>x.id==='cash')) S.pays.unshift({...PAYS[0]}); syncPays()}
   S.payday=intIn(S.payday,1,31,1); S.budget=numIn(S.budget,0,MAXAMT,0); S.saveTarget=numIn(S.saveTarget,0,MAXAMT,0);
-  if(!CURRENCIES.some(c=>c.id===S.currency)) S.currency='EGP';
+  if(!CURRENCIES.some(c=>c.id===S.currency)) S.currency='SYP';
   if(!['fixed','open'].includes(S.budgetMode)) S.budgetMode=S.budget>0?'fixed':'open';
   if(!['light','dark','system'].includes(S.theme)) S.theme='system';
 })();

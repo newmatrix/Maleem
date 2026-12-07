@@ -180,7 +180,7 @@ class MainActivity : AppCompatActivity() {
             }.toList()
             if (hashes.isEmpty()) null
             else "default-src 'self'; script-src 'self' ${hashes.joinToString(" ")}; style-src 'self' 'unsafe-inline'; " +
-                "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com; " +
+                "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; " +
                 "frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
         } catch (_: Exception) { null }
     }
