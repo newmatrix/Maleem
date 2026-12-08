@@ -1,7 +1,7 @@
 /* ===== Google Drive (Android): link a Google account once ===== */
 const DRIVE_ERR={cancel:'اتلغى الربط',config:'ربط Google Drive لسه مش متجهّز من ناحية المطوّر (Google Cloud)',api:'Google Drive API مش متفعّل في مشروع المطوّر',
   gms:'الموبايل ده مفيهوش خدمات Google Play، فمش هينفع يربط Drive',auth:'جوجل محتاج توافق تاني: دوس «نسخة دلوقتي»',
-  net:'مفيش اتصال بالنت',full:'مساحة Google Drive بتاعتك اتملت',gone:'فولدر Maleem مش موجود',http:'حصلت مشكلة في Google Drive',other:'حصلت مشكلة في Google Drive'};
+  net:'مفيش اتصال بالنت',full:'مساحة Google Drive بتاعتك اتملت',gone:'فولدر Qirsh-Lira مش موجود',http:'حصلت مشكلة في Google Drive',other:'حصلت مشكلة في Google Drive'};
 const driveErrMsg=c=>DRIVE_ERR[c]||DRIVE_ERR.other;
 const driveCbs={}; let driveBusy=false;
 window.__driveRes=(id,json)=>{const f=driveCbs[id]; delete driveCbs[id]; let r={ok:false,err:'other'}; try{r=JSON.parse(json)}catch(e){} if(f) f(r)};
@@ -29,8 +29,8 @@ function paintDrive(){
   $('#driveOff').hidden=linked; $('#driveOn').hidden=!linked; $('#bkToWrap').hidden=!linked;
   $('#backupBtnTxt').textContent='نسخة دلوقتي';
   $('#backupHint').textContent=linked
-    ?'نسخك بتترفع على Google Drive بتاعك في فولدر «Maleem». مليم بيشوف الملفات اللي هو عملها بس، وبنحتفظ بآخر 7 نسخ.'
-    :'اربط حساب جوجل، ونسخك هتترفع على Google Drive لوحدها كل فترة تختارها. مليم بيشوف الملفات اللي هو عملها بس، ومش بيشوف أي حاجة تانية في الـ Drive. ولحد ما تربط، النسخ بتتحفظ على الموبايل في Download/Maleem.';
+    ?'نسخك بتترفع على Google Drive بتاعك في فولدر «Qirsh-Lira». قرش وليرة بيشوف الملفات اللي هو عملها بس، وبنحتفظ بآخر 7 نسخ.'
+    :'اربط حساب جوجل، ونسخك هتترفع على Google Drive لوحدها كل فترة تختارها. قرش وليرة بيشوف الملفات اللي هو عملها بس، ومش بيشوف أي حاجة تانية في الـ Drive. ولحد ما تربط، النسخ بتتحفظ على الموبايل في Download/Qirsh-Lira.';
   if(linked){ $('#driveEmail').textContent=S.drive.email;
     document.querySelectorAll('#bkToSeg [data-to]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.to===bkTo())) }
   const st=$('#driveStatus'), bits=[];
@@ -69,8 +69,8 @@ armBtn($('#driveUnlink'),'فك الربط','دوس تاني للتأكيد',()=>
    Afterwards the same account stays linked, so automatic backups carry on there. ===== */
 var RS={seq:0,busy:false,email:'',hold:null}; // var on purpose: closeSheets() may run before this line
 const RS_ERR={gms:'الموبايل ده مفيهوش خدمات Google Play، فاستعمل «من ملف على الموبايل»',config:DRIVE_ERR.config,api:DRIVE_ERR.api,
-  auth:'جوجل ماسمحش لمليم يوصل للـ Drive بتاع الحساب ده. جرّب تاني',net:'مفيش اتصال بالنت. اتأكد من النت وجرّب تاني',
-  gone:'النسخة دي اتمسحت من Drive. جرّب تاني',big:'النسخة دي كبيرة أوي ومعرفناش نفتحها',bad:'الملف ده مش نسخة سليمة من مليم',enc:'النسخة دي مشفّرة وماتفتحتش',
+  auth:'جوجل ماسمحش لقرش وليرة يوصل للـ Drive بتاع الحساب ده. جرّب تاني',net:'مفيش اتصال بالنت. اتأكد من النت وجرّب تاني',
+  gone:'النسخة دي اتمسحت من Drive. جرّب تاني',big:'النسخة دي كبيرة أوي ومعرفناش نفتحها',bad:'الملف ده مش نسخة سليمة من قرش وليرة',enc:'النسخة دي مشفّرة وماتفتحتش',
   http:'حصلت مشكلة في Google Drive. جرّب تاني بعد شوية',other:'حصلت مشكلة في Google Drive. جرّب تاني بعد شوية'};
 const rsOpen=()=>$('#rsSheet').classList.contains('open');
 function rsView(v,err){
@@ -92,7 +92,7 @@ function rsGroups(files){
   const by=new Map();
   (Array.isArray(files)?files:[]).forEach(f=>{
     if(!f||typeof f.id!=='string'||typeof f.name!=='string') return;
-    const m=/^Maleem(?:-(.+?))?-auto-\d{4}-\d{2}-\d{2}\.json$/.exec(f.name); if(!m) return;
+    const m=/^(?:Maleem|Qirsh-Lira)(?:-(.+?))?-auto-\d{4}-\d{2}-\d{2}\.json$/.exec(f.name); if(!m) return;
     const who=(m[1]||'').slice(0,24), at=+f.at||0, g=by.get(who);
     if(!g) by.set(who,{who,f:{id:f.id,at},n:1,fs:[{id:f.id,at}]}); else{g.n++; g.fs.push({id:f.id,at}); if(at>g.f.at) g.f={id:f.id,at}}
   });
@@ -108,7 +108,7 @@ $('#rsDrive').onclick=()=>{
     if(!r.ok){rsView('home',r.err==='cancel'?'':(RS_ERR[r.err]||RS_ERR.other)); return}
     RS.email=String(r.email||'').slice(0,120);
     const gs=rsGroups(r.files);
-    if(!gs.length){rsView('home',`مفيش نسخ احتياطية من مليم على ${RS.email||'الحساب ده'}`); return}
+    if(!gs.length){rsView('home',`مفيش نسخ احتياطية من قرش وليرة على ${RS.email||'الحساب ده'}`); return}
     const latest=gs.map(g=>g.f).sort((a,b)=>b.at-a.at)[0];
     rsFetch(latest);
   });
@@ -176,7 +176,7 @@ function updLabel(){const st=UPD.st; if(!st) return 'دوس عشان تدوّر 
   if(UPD.phase==='ready') return 'التحديث جاهز، دوس عشان تثبّته';
   const L=updLatest(); return L?'فيه نسخة جديدة '+(L.name||'')+'، دوس عشان تحدّث':'عندك آخر نسخة'+(st.curName?' ('+st.curName+')':'')+'، دوس عشان تدوّر'}
 const UPD_ERR={net:'التحميل وقف. اتأكد من النت ودوس تاني، وهيكمّل من مكان ما وقف',http:'ملف التحديث مش موجود على GitHub دلوقتي، جرب كمان شوية',
-  sha:'الملف اللي نزل مش مطابق للنسخة المنشورة، دوس تاني',sig:'الملف ده مش متوقّع بمفتاح مليم، فمش هنثبّته',pkg:'الملف اللي نزل مش تطبيق مليم',apk:'الملف اللي نزل بايظ، دوس تاني',
+  sha:'الملف اللي نزل مش مطابق للنسخة المنشورة، دوس تاني',sig:'الملف ده مش متوقّع بمفتاح قرش وليرة، فمش هنثبّته',pkg:'الملف اللي نزل مش تطبيق قرش وليرة',apk:'الملف اللي نزل بايظ، دوس تاني',
   old:'النسخة دي مش أحدث من اللي عندك',url:'رابط التحديث مش من GitHub، فمش هنحمّله',big:'ملف التحديث كبير بشكل غريب، مش هنحمّله',io:'مفيش مساحة كفاية على الموبايل',busy:'التحميل شغال فعلًا'};
 function updPaintBar(bar){bar.hidden=UPD.phase!=='down'; bar.firstChild.style.width=UPD.pct+'%'}
 function paintUpd(){
@@ -199,7 +199,7 @@ function updStart(){
 function updInstall(){
   let r='err'; try{r=AB.updateInstall()}catch(e){}
   if(r==='missing'){UPD.phase='idle'; updStart(); return}
-  UPD.msg=r==='perm'?'اسمح لمليم بتثبيت التطبيقات من الشاشة اللي فتحت، وارجع، والتثبيت هيبدأ لوحده':r==='ok'?'كمّل التثبيت من شاشة أندرويد':'مقدرتش أفتح شاشة التثبيت، دوس تاني';
+  UPD.msg=r==='perm'?'اسمح لقرش وليرة بتثبيت التطبيقات من الشاشة اللي فتحت، وارجع، والتثبيت هيبدأ لوحده':r==='ok'?'كمّل التثبيت من شاشة أندرويد':'مقدرتش أفتح شاشة التثبيت، دوس تاني';
   paintUpd();
 }
 window.__updProgress=p=>{UPD.pct=Math.max(0,Math.min(100,+p||0)); paintUpd()};
@@ -213,10 +213,10 @@ window.__updDone=err=>{
   if(err==='retry'&&!UPD.retried){UPD.retried=true; UPD.phase='idle'; updStart(); return}
   UPD.phase='idle'; UPD.msg=UPD_ERR[err]||'حصلت مشكلة في التحميل، دوس تاني'; paintUpd();
 };
-window.__updPermDenied=()=>{UPD.msg='لازم تسمح لمليم بتثبيت التطبيقات عشان التحديث يتثبت. دوس «تثبيت» تاني'; paintUpd()};
+window.__updPermDenied=()=>{UPD.msg='لازم تسمح لقرش وليرة بتثبيت التطبيقات عشان التحديث يتثبت. دوس «تثبيت» تاني'; paintUpd()};
 function updSheetOpen(L){
   UPD.offered=L.code; const sh=$('#updSheet');
-  sh.dataset.mode='update'; $('#updIco').textContent='✨'; $('#updTitle').textContent='فيه نسخة جديدة من مليم';
+  sh.dataset.mode='update'; $('#updIco').textContent='✨'; $('#updTitle').textContent='فيه نسخة جديدة من قرش وليرة';
   $('#updSub').textContent=(L.name?'النسخة '+L.name:'')+(UPD.st.curName?' · عندك '+UPD.st.curName:'');
   $('#updNotes').textContent=L.notes; $('#updLater').textContent='بعدين'; $('#updGo').hidden=false;
   paintUpd(); openSheetEl('updSheet');
@@ -240,7 +240,7 @@ function updOffer(tries){
   if(L&&UPD.offered!==L.code){updSheetOpen(L); return}
   const mid=String(m.id||'').slice(0,60), mtx=String(m.text||'').slice(0,1500).trim();
   if(mid&&mtx&&loc.seen!==mid){
-    sh.dataset.mode='msg'; $('#updIco').textContent='📣'; $('#updTitle').textContent='رسالة من مليم'; $('#updSub').textContent='';
+    sh.dataset.mode='msg'; $('#updIco').textContent='📣'; $('#updTitle').textContent='رسالة من قرش وليرة'; $('#updSub').textContent='';
     $('#updNotes').textContent=mtx; $('#updBar').hidden=true; $('#updMsg').textContent=''; $('#updGo').hidden=true; $('#updLater').textContent='تمام';
     updLocalSet('seen',mid); openSheetEl('updSheet');
   }
@@ -251,7 +251,7 @@ window.__updInfo=json=>{ // (json|null, errorCode): only whether it came matters
   paintUpd();
   if(manual){
     if(!json){toast('مقدرتش أوصل لـ GitHub، اتأكد من النت',null,null,4000);return}
-    const L=updLatest(); if(!L){toast('عندك آخر نسخة من مليم');return}
+    const L=updLatest(); if(!L){toast('عندك آخر نسخة من قرش وليرة');return}
     if(!updForced()){closeSheets(); updSheetOpen(L)} // asked for it: show it even if "بعدين" was pressed before
     return;
   }
@@ -273,13 +273,13 @@ function updBoot(){
   if(UPD.st&&UPD.st.enabled) AB.updateCheck(false);
 }
 
-/* A gentle reminder now and then (support / suggestions), inside the same sheet as «رسالة من مليم».
+/* A gentle reminder now and then (support / suggestions), inside the same sheet as «رسالة من قرش وليرة».
    Only after 10 days of use and 15 expenses, then every 14 to 30 days at random, at most 3 times in all, never while anything else
    is on screen or an update / developer message is waiting, and «مش عايز أشوف دي تاني» stops it for good.
    Its state lives under its own key, so it is not part of backups or shared spaces. */
 const NUDGE_KEY='maleem.nudge', NUDGE_MAX=3, NUDGE_AFTER_DAYS=10, NUDGE_MIN_EXPENSES=15, NUDGE_GAP=[14,30];
 const NUDGES=[
-  {ico:'❤️',title:'مليم مجاني وبدون إعلانات',text:'لو مليم فادك وعاجبك، تقدر تدعمه من الإعدادات. أي مبلغ بيساعده يكمّل.',go:'support',btn:'ادعم مليم'},
+  {ico:'❤️',title:'قرش وليرة مجاني وبدون إعلانات',text:'لو قرش وليرة فادك وعاجبك، تقدر تدعمه من الإعدادات. أي مبلغ بيساعده يكمّل.',go:'support',btn:'ادعم قرش وليرة'},
   {ico:'💡',title:'عندك فكرة أو لقيت مشكلة؟',text:'ابعتلنا اقتراحك أو مشكلتك من «اقتراحات وملاحظات»، وبنقراها كلها.',go:'feedback',btn:'ابعت ملاحظة'}
 ];
 let NUDGE_CUR=null;

@@ -8,29 +8,22 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.heshamtaha.maleem"
+        applicationId = "com.levantstudio.qirshlira"
         minSdk = 26
         targetSdk = 36
         // GitHub Actions رقم كل بناء بيزيد لوحده، والمتجر محتاج رقم أكبر في كل تحديث
         versionCode = (System.getenv("VERSION_CODE") ?: "1").toInt() + 100 // offset keeps the code above anything already uploaded
         // the release workflow passes the tag ("v1.1" -> "1.1"); local and test builds stay "1.0"
-        versionName = (System.getenv("VERSION_NAME") ?: "").removePrefix("v").ifBlank { "1.0" }
+        versionName = (System.getenv("VERSION_NAME") ?: "").removePrefix("v").ifBlank { "0.1.0-pilot" }
     }
 
     signingConfigs {
-        // مفتاح ثابت للنسخة التجريبية، عشان كل APK تجريبي جديد يتثبت فوق القديم من غير ما تمسح التطبيق.
-        // لو فيه مفتاح تجريبي سري (DEBUG_KEYSTORE_FILE من GitHub Secrets) بنستخدمه، لأن المفتاح اللي في الريبو
-        // معروف للكل: أي حد يقدر يعمل بيه APK "تحديث" لنسخة .debug ويقرا بيانات المختبرين.
-        // المفتاح اللي في الريبو بيفضل للبناء المحلي بس. نسخة Release بتتوقع بمفتاح سري من GitHub Secrets.
-        getByName("debug") {
-            val dks = System.getenv("DEBUG_KEYSTORE_FILE")
-            if (dks != null && file(dks).exists()) {
-                storeFile = file(dks)
-                storePassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
-                keyAlias = System.getenv("DEBUG_KEY_ALIAS") ?: "debug"
-                keyPassword = System.getenv("DEBUG_KEYSTORE_PASSWORD")
-            } else {
-                storeFile = file("debug.keystore")
+        // CI uses an explicitly supplied private test key; never depend on the runner's default debug keystore.
+        System.getenv("QIRSH_TEST_KEYSTORE_FILE")?.let { ks ->
+            require(file(ks).isFile) { "Persistent test keystore is missing" }
+            getByName("debug") {
+                storeFile = file(ks)
+                storeType = "JKS"
                 storePassword = "android"
                 keyAlias = "androiddebugkey"
                 keyPassword = "android"
@@ -49,6 +42,7 @@ android {
 
     buildTypes {
         debug {
+            signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }

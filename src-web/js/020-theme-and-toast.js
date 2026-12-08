@@ -1,5 +1,6 @@
 /* Theme */
 const ACCENTS=[
+  {id:'qirsh',name:'قرش وليرة', l:'#34564B', l2:'#234438', d:'#426957', d2:'#234438'},
   {id:'maleem',name:'مليم',    l:'#017D84', l2:'#00535F', d:'#0E8A86', d2:'#0A4A51'},
   {id:'green', name:'أخضر',   l:'#0E6B57', l2:'#0A5243', d:'#2FA586', d2:'#13574A'},
   {id:'blue',  name:'أزرق',   l:'#1D5FBF', l2:'#164A94', d:'#4C8DF0', d2:'#1B3F78'},
@@ -11,7 +12,7 @@ const ACCENTS=[
   {id:'ocean', name:'محيط',   l:'#0B5C86', l2:'#084664', d:'#4FB0E0', d2:'#0E4560'},
   {id:'gold',  name:'ذهبي',   l:'#9A7410', l2:'#7A5C0C', d:'#B38B1C', d2:'#6B5410'}
 ];
-if(!ACCENTS.some(a=>a.id===S.accent)) S.accent='maleem'; // colors removed in later versions fall back to green
+if(!ACCENTS.some(a=>a.id===S.accent)) S.accent='qirsh'; // unknown or unset accent uses the new product palette
 const STYLES={
   calm:    {name:'هادئ',        dark:false, ac:null,         pv:{bg:'#EEF6F6',sf:'#FFFFFF',ac:'#017D84'}},
   midnight:{name:'منتصف الليل', dark:true,  ac:'blue',       pv:{bg:'#000000',sf:'#1A1A1F',ac:'#4C8DF0'}},
@@ -62,6 +63,7 @@ function applyTheme(){
     document.querySelectorAll('#lookList [data-look]').forEach(b=>{const on=b.dataset.look===lk; b.setAttribute('aria-pressed',on); b.setAttribute('aria-checked',on)});
     {const d=$('#lookDesc'); if(d) d.textContent=(LOOKS.find(x=>x.id===lk)||{}).d||''}}
   const A=ACCENTS.find(a=>a.id===S.accent)||ACCENTS[0];
+  r.setAttribute('data-accent',A.id);
   r.style.setProperty('--ac-l',A.l); r.style.setProperty('--ac2-l',A.l2); r.style.setProperty('--ac-d',A.d); r.style.setProperty('--ac2-d',A.d2);
   document.querySelectorAll('#accentRow button').forEach(b=>{const on=b.dataset.accent===A.id; b.setAttribute('aria-pressed',on); b.textContent=on?'✓':''});
   const sid=styleId(), sd=STYLES[sid];

@@ -15,7 +15,7 @@ import java.net.URL
  * The last good copy is kept in SharedPreferences, so the app can still convert with no internet.
  */
 object Rates {
-    const val RATES_URL = "https://raw.githubusercontent.com/newmatrix/Maleem/main/rates.json"
+    const val RATES_URL = "https://offline.invalid/rates.json"
     private const val PREFS = "maleem_rates"
     private const val CHECK_EVERY = 3 * 60 * 60 * 1000L
 

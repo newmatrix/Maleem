@@ -19,6 +19,15 @@ try{await page.goto('http://maleem.test/');await page.waitForFunction(()=>!!wind
 try{
 for(const lang of ['eg','ar','en'])for(const width of [320,390])await run('Multiple categories, global sort, totals and unchanged balances '+lang+' '+width,async p=>{
 await p.setViewportSize({width,height:800});
+async function pickDate(day){
+ const target=p.locator('#sfCalendarDays [data-day="'+day+'"]');
+ for(let i=0;i<240;i++){
+  if(await target.count()){await target.click();return}
+  const first=await p.locator('#sfCalendarDays [data-day]').first().getAttribute('data-day');
+  await p.locator(first.slice(0,7)>day.slice(0,7)?'#sfMonthPrev':'#sfMonthNext').click();
+ }
+ throw Error('Calendar did not reach '+day);
+}
 const initial=await p.evaluate(()=>{const a=testApp,c=a.S.cats.slice(0,3);a.S.expenses=[{id:'a',cat:c[0].id,amount:300,ts:new Date(2026,10,1,10).getTime(),pay:'cash'},{id:'b',cat:c[1].id,amount:50,ts:new Date(2026,10,2,9).getTime(),pay:'cash'},{id:'c',cat:c[0].id,amount:100,ts:new Date(2026,10,3,8).getTime(),pay:'cash'},{id:'d',cat:c[2].id,amount:800,ts:new Date(2026,10,4,7).getTime(),pay:'cash'}];a.go('reports');a.sfFill();a.openSearch();document.querySelector('#sfPanel').hidden=false;document.querySelector('.sf-categories').open=true;return {state:JSON.stringify([a.S.expenses,a.S.accounts,a.S.transfers,a.S.inflows,a.S.budget]),ids:c.map(x=>x.id)}});
 await p.locator('#sfCat input').nth(0).check();await p.locator('#sfCat input').nth(1).check();
 assert.deepEqual(await p.locator('#searchRes .xp').evaluateAll(xs=>xs.map(x=>x.dataset.id)),['c','b','a']);assert((await p.locator('#searchSum').textContent()).includes('450'));
@@ -27,8 +36,8 @@ for(const mode of ['cat-asc','cat-desc']){await p.locator('#sfSortPick').click()
 await p.locator('#sfMin').fill('150');await p.waitForTimeout(300);assert.equal(await p.locator('#searchRes .xp').count(),1);assert((await p.locator('#searchSum').textContent()).includes('300'));
 await p.locator('#sfClear').click();assert.equal(await p.locator('#searchRes .xp').count(),4);assert.equal(await p.locator('#sfCat input:checked').count(),0);
 await p.locator('#sfPayPick').click();await p.locator('#sfChoiceMenu [data-value="cash"]').click();assert.equal(await p.locator('#sfPay').inputValue(),'cash');
-await p.locator('#sfFromPick').click();await p.locator('#sfCalendarDays [data-day="2026-11-02"]').click();assert.equal(await p.locator('#searchRes .xp').count(),3);
-await p.locator('#sfToPick').click();await p.locator('#sfCalendarDays [data-day="2026-11-03"]').click();assert.equal(await p.locator('#searchRes .xp').count(),2);assert((await p.locator('#searchSum').textContent()).includes('150'));
+await p.locator('#sfFromPick').click();await pickDate('2026-11-02');assert.equal(await p.locator('#searchRes .xp').count(),3);
+await p.locator('#sfToPick').click();await pickDate('2026-11-03');assert.equal(await p.locator('#searchRes .xp').count(),2);assert((await p.locator('#searchSum').textContent()).includes('150'));
 await p.locator('#sfFromPick').click();await p.locator('#sfMonthPrev').click();assert.equal(await p.locator('#sfCalendarDays [data-day="2026-10-01"]').count(),1);await p.locator('#sfCalendarCancel').click();assert.equal(await p.locator('#sfFrom').inputValue(),'2026-11-02');
 assert.equal(await p.evaluate(()=>JSON.stringify([testApp.S.expenses,testApp.S.accounts,testApp.S.transfers,testApp.S.inflows,testApp.S.budget])),initial.state);
 assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

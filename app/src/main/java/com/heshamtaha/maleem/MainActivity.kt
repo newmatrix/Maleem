@@ -180,7 +180,7 @@ class MainActivity : AppCompatActivity() {
             }.toList()
             if (hashes.isEmpty()) null
             else "default-src 'self'; script-src 'self' ${hashes.joinToString(" ")}; style-src 'self' 'unsafe-inline'; " +
-                "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com; " +
+                "img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; " +
                 "frame-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'"
         } catch (_: Exception) { null }
     }
@@ -194,6 +194,7 @@ class MainActivity : AppCompatActivity() {
         installSplashScreen().setKeepOnScreenCondition { !splashDone }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        if (!PayCapture.FEATURE_AVAILABLE) PayCapture.setEnabled(this, false)
         // Faster start: hash the page for the CSP header while the WebView is being created, not when the page is requested
         Thread { csp }.start()
         // an update APK left in the cache after it was installed is useless: free the space
@@ -233,6 +234,8 @@ class MainActivity : AppCompatActivity() {
         web.settings.apply {
             javaScriptEnabled = true
             domStorageEnabled = true
+            // Bundled assets must reflect the installed APK, without touching DOM storage.
+            cacheMode = android.webkit.WebSettings.LOAD_NO_CACHE
             allowFileAccess = false
             allowContentAccess = false
             textZoom = 100
@@ -479,7 +482,7 @@ class MainActivity : AppCompatActivity() {
                     base,
                     arrayOf(MediaStore.Downloads._ID, MediaStore.Downloads.DISPLAY_NAME),
                     "${MediaStore.Downloads.RELATIVE_PATH} = ?",
-                    arrayOf(Environment.DIRECTORY_DOWNLOADS + "/Maleem/"),
+                    arrayOf(Environment.DIRECTORY_DOWNLOADS + "/Qirsh-Lira/"),
                     "${MediaStore.Downloads.DATE_ADDED} DESC"
                 ) ?: return
                 cursor.use { c ->
@@ -491,7 +494,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
             } else {
-                listOf(legacyPublicDir(), File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Maleem")).forEach { dir ->
+                listOf(legacyPublicDir(), File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Qirsh-Lira")).forEach { dir ->
                     dir.listFiles()
                         ?.filter { it.name.startsWith(prefix) }
                         ?.sortedByDescending { it.lastModified() }
@@ -502,9 +505,9 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) { }
     }
 
-    /** Android 9 and older: the real public Download/Maleem folder (needs WRITE_EXTERNAL_STORAGE). */
+    /** Android 9 and older: the real public Download/Qirsh-Lira folder (needs WRITE_EXTERNAL_STORAGE). */
     @Suppress("DEPRECATION")
-    private fun legacyPublicDir() = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Maleem")
+    private fun legacyPublicDir() = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Qirsh-Lira")
 
     private fun hasLegacyWrite() = Build.VERSION.SDK_INT >= 29 ||
         ContextCompat.checkSelfPermission(this, Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
@@ -515,13 +518,13 @@ class MainActivity : AppCompatActivity() {
         return n.ifBlank { fallback }
     }
 
-    /** Writes into Download/Maleem. Android 10+: MediaStore with IS_PENDING, so a failed write never leaves an empty file. */
+    /** Writes into Download/Qirsh-Lira. Android 10+: MediaStore with IS_PENDING, so a failed write never leaves an empty file. */
     private fun writeDownload(name: String, mime: String, bytes: ByteArray, legacyFallbackToAppDir: Boolean): Boolean {
         if (Build.VERSION.SDK_INT >= 29) {
             val values = ContentValues().apply {
                 put(MediaStore.Downloads.DISPLAY_NAME, name)
                 put(MediaStore.Downloads.MIME_TYPE, mime)
-                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Maleem")
+                put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Qirsh-Lira")
                 put(MediaStore.Downloads.IS_PENDING, 1)
             }
             val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
@@ -536,7 +539,7 @@ class MainActivity : AppCompatActivity() {
             return true
         }
         val dir = if (hasLegacyWrite()) legacyPublicDir()
-            else if (legacyFallbackToAppDir) File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Maleem")
+            else if (legacyFallbackToAppDir) File(getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "Qirsh-Lira")
             else return false
         dir.mkdirs()
         File(dir, name).writeBytes(bytes)
@@ -592,19 +595,19 @@ class MainActivity : AppCompatActivity() {
                 if (Build.VERSION.SDK_INT < 29 && !hasLegacyWrite()) {
                     runOnUiThread { try { askStorage.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) } catch (_: Exception) { } }
                     "perm"
-                } else if (writeDownload(safeName(name, "maleem"), mime, Base64.decode(base64, Base64.DEFAULT), false)) "ok" else "err"
+                } else if (writeDownload(safeName(name, "qirsh-lira"), mime, Base64.decode(base64, Base64.DEFAULT), false)) "ok" else "err"
             } catch (_: Exception) { "err" }
         }
 
-        /** Automatic backup: writes the JSON to Download/Maleem without any dialog, then trims old automatic files. */
+        /** Automatic backup: writes the JSON to Download/Qirsh-Lira without any dialog, then trims old automatic files. */
         @JavascriptInterface
         fun autoBackup(name: String, base64: String): Boolean {
             if (!pageOk) return false
             return try {
-                val file = safeName(name, "maleem-auto.json")
+                val file = safeName(name, "qirsh-lira-auto.json")
                 val ok = writeDownload(file, "application/json", Base64.decode(base64, Base64.DEFAULT), true)
                 // "Maleem-هشام-auto-2026-10-30.json" -> prune that member's files only
-                val prefix = Regex("^(.*-auto-)\\d{4}-\\d{2}-\\d{2}\\.json$").find(file)?.groupValues?.get(1) ?: "maleem-auto-"
+                val prefix = Regex("^(.*-auto-)\\d{4}-\\d{2}-\\d{2}\\.json$").find(file)?.groupValues?.get(1) ?: "qirsh-lira-auto-"
                 if (ok) pruneAutoBackups(prefix, 7)
                 ok
             } catch (_: Exception) { false }
@@ -616,7 +619,7 @@ class MainActivity : AppCompatActivity() {
             return try {
                 val dir = File(cacheDir, "share").apply { mkdirs() }
                 dir.listFiles()?.forEach { it.delete() } // don't keep old copies of your data in the cache
-                val file = File(dir, safeName(name, "maleem-backup.json")).apply { writeBytes(Base64.decode(base64, Base64.DEFAULT)) }
+                val file = File(dir, safeName(name, "qirsh-lira-backup.json")).apply { writeBytes(Base64.decode(base64, Base64.DEFAULT)) }
                 val uri = FileProvider.getUriForFile(this@MainActivity, "$packageName.files", file)
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = mime
@@ -671,7 +674,7 @@ class MainActivity : AppCompatActivity() {
                         }
                     })
                 val info = BiometricPrompt.PromptInfo.Builder()
-                    .setTitle("افتح مليم")
+                    .setTitle("افتح قرش وليرة")
                     .setSubtitle("استخدم بصمتك")
                     .setNegativeButtonText("الرقم السري")
                     .setAllowedAuthenticators(BIOMETRIC_WEAK)
@@ -772,7 +775,7 @@ class MainActivity : AppCompatActivity() {
         /** {"on":bool,"access":bool,"sdk":int} */
         @JavascriptInterface
         fun captureState(): String {
-            if (!pageOk) return "{}"
+            if (!pageOk || !PayCapture.FEATURE_AVAILABLE) return "{}"
             return JSONObject()
                 .put("on", PayCapture.enabled(this@MainActivity))
                 .put("access", PayCapture.hasAccess(this@MainActivity))
@@ -796,7 +799,7 @@ class MainActivity : AppCompatActivity() {
         /** Opens Android's "notification access" screen (straight to Maleem's switch on Android 11+). */
         @JavascriptInterface
         fun captureOpenSettings() {
-            if (!pageOk) return
+            if (!pageOk || !PayCapture.FEATURE_AVAILABLE) return
             runOnUiThread {
                 val cn = PayCapture.component(this@MainActivity)
                 try {
@@ -919,13 +922,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         /**
-         * Uploads one backup to the linked account's Drive (folder "Maleem") and keeps the newest 7 of that member.
+         * Uploads one backup to the linked account's Drive (folder "Qirsh-Lira") and keeps the newest 7 of that member.
          * [interactive]: may show Google's screen if access must be given again (only when the user pressed a button).
          */
         @JavascriptInterface
         fun driveUpload(id: String, account: String, name: String, base64: String, interactive: Boolean) {
             if (!pageOk || account.isBlank() || base64.length > 30_000_000) return
-            val file = safeName(name, "maleem-auto.json")
+            val file = safeName(name, "qirsh-lira-auto.json")
             val prefix = Regex("^(.*-auto-)\\d{4}-\\d{2}-\\d{2}\\.json$").find(file)?.groupValues?.get(1) ?: ""
             val data = try { Base64.decode(base64, Base64.DEFAULT) } catch (_: Exception) { return }
             driveToken(account, interactive) { token, err ->

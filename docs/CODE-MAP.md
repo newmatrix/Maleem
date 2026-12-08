@@ -7,12 +7,12 @@
 |---|---:|---|
 | `000-constants.js` | 147 | Default categories (CATS) and the CAT lookup, safe localStorage wrappers (lsGet / lsSet). |
 | `001-error-log.js` | 37 | Local error log: catches script errors, unhandled promises and console.error(Error) into a small cleaned list on the phone (errLog / errReport); outside the app data and the backups. |
-| `010-state-and-storage.js` | 532 | Storage and the state S: persistence, member keys, save(); the translation engine (trText / TX / trNode) and language; payment methods; the currency table and custom currencies. |
-| `020-theme-and-toast.js` | 119 | Theme / palette / font, toast messages, the list row of an expense. |
-| `030-home.js` | 179 | Home (expenses) screen helpers: pay periods (periodOf, daysLeft), forecast and daily allowance, the eye toggle, closing a period, renderHome. |
+| `010-state-and-storage.js` | 555 | Storage and the state S: persistence, member keys, save(); the translation engine (trText / TX / trNode) and language; payment methods; the currency table and custom currencies. |
+| `020-theme-and-toast.js` | 121 | Theme / palette / font, toast messages, the list row of an expense. |
+| `030-home.js` | 192 | Home (expenses) screen helpers: pay periods (periodOf, daysLeft), forecast and daily allowance, the eye toggle, closing a period, renderHome. |
 | `031-reports.js` | 121 | Reports screen, report periods and the category detail. |
 | `032-search.js` | 134 | Search over every movement and its filters. |
-| `040-navigation-and-sheets.js` | 186 | Settings render, renderAll, tab navigation (go), the amount box with its calculator, category grid, note suggestions. |
+| `040-navigation-and-sheets.js` | 201 | Settings render, renderAll, tab navigation (go), the amount box with its calculator, category grid, note suggestions. |
 | `050-expense-form.js` | 294 | Expense form (date menu, time wheels, funding and payment menus, openSheet / closeSheets) and account helpers (ACC, accBal, moneyTotals, exchange-rate lookups). |
 | `060-accounts-and-money-card.js` | 382 | Accounts: list, sheet, reconciliation, transfers, cash withdrawals, the "my money" card, moving money to the budget. |
 | `061-planned-and-installments.js` | 119 | Installments: add / edit / delete, one installment and paying it (plus PT_TXT and the income-in helper). |
@@ -20,7 +20,7 @@
 | `070-voice-entry.js` | 491 | Voice entry: spoken numbers, dates, category guess, debt / gam'eya / installment phrases. |
 | `080-settings-controls-and-alerts.js` | 281 | Settings controls, widgets and the Quick Settings tile, budget alerts, daily reminder time, low-balance alerts. |
 | `081-lock-and-members.js` | 241 | PIN / password / fingerprint lock and the local members list. |
-| `082-settings-pages.js` | 86 | Settings home list, one page per section, and the settings search. |
+| `082-settings-pages.js` | 94 | Settings home list, one page per section, and the settings search. |
 | `090-exports-and-cloud-backup.js` | 348 | Exports (Excel / PDF), file saving, the yearly report, backup file writing and restoring (applyBackup). |
 | `091-import-from-files.js` | 403 | Importing expenses from Excel / CSV / PDF, category guess and the review sheet. |
 | `092-categories.js` | 197 | Category management. |
@@ -30,14 +30,15 @@
 | `096-polish-extras.js` | 32 | Home card for categories near or over their monthly limit (renderLimCard), «send this message as an example» for the bank-notification capture (capMask). |
 | `097-user-feedback.js` | 97 | Transaction currency and time controls, grouped categories, linked obligations, debt ledger editing and available balance. |
 | `100-debts-and-gameyas.js` | 548 | Loans & debts and savings circles: lists, sheets, ledger, date helpers (relDay, addMonths), reminders text. |
-| `110-profile-currency-income-payments.js` | 381 | Me / profile, app currency change and exchange rates, income list, payment methods. |
+| `110-profile-currency-income-payments.js` | 384 | Me / profile, app currency change and exchange rates, income list, payment methods. |
+| `111-syria-pilot.js` | 11 | — |
 | `120-google-drive-updates-reminder.js` | 320 | Google Drive backup and restore (driveCall, restore sheet), app updates (check / download), the developer message and the periodic support reminder (nudge). |
 | `130-fixed-planned-goals-photo.js` | 187 | Recurring (fixed) expenses with their schedule rules, planned expenses, goals, profile photo. |
-| `140-native-sync-effects-welcome.js` | 128 | Syncing reminders / widget with Android, press pulse and vibration, welcome screen. |
-| `150-shared-space.js` | 633 | The shared space (Firebase Firestore): create / join / approve, sharing choices, shared records. |
-| `160-receipts.js` | 215 | Receipt photos (IndexedDB) and OCR. |
-| `170-bank-notification-capture.js` | 322 | Payments captured from bank notifications: matching, review, refunds, InstaPay fee. |
-| `180-monthly-summary-and-boot.js` | 171 | Notification-capture settings card, the monthly summary card and notification, and the start-up functions (bootRest / renderRest). |
+| `140-native-sync-effects-welcome.js` | 151 | Syncing reminders / widget with Android, press pulse and vibration, welcome screen. |
+| `150-shared-space.js` | 643 | The shared space (Firebase Firestore): create / join / approve, sharing choices, shared records. |
+| `160-receipts.js` | 217 | Receipt photos (IndexedDB) and OCR. |
+| `170-bank-notification-capture.js` | 326 | Payments captured from bank notifications: matching, review, refunds, InstaPay fee. |
+| `180-monthly-summary-and-boot.js` | 174 | Notification-capture settings card, the monthly summary card and notification, and the start-up functions (bootRest / renderRest). |
 
 ## ما يُعرَّف في كل ملف (المستوى الأعلى)
 
@@ -54,7 +55,7 @@ Local error log: catches script errors, unhandled promises and console.error(Err
 ### 010-state-and-storage.js
 Storage and the state S: persistence, member keys, save(); the translation engine (trText / TX / trNode) and language; payment methods; the currency table and custom currencies.
 
-`storageWarnAt` `storageFull` `persist` `MKEY` `mbKey` `rcDbName` `fbAppName` `MB` `ME` `KEY` `mbSave` `mbSyncName` `fileTag` `S` `AB` `syncT` `save` `syncCats` `LANG_NAMES` `LANG` `I18D` `HAS_AR` `dayCount` `trText` `trKey` `TX` `userTextCache` `isUserText` `TR_ATTRS` `trNode` `langSel` `LANG_UI` `langPaint` `PAYS` `PAY` `payOf` `CURRENCIES` `CS` `CUR_BASE` `CUR_SKIP` `CUR_DN` `curNameAr` `curNameEn` `curAddCustom` `curMerge` `esc` `cleanE` `colr` `fmt` `money` `pad` `dayKey` `monKey` `LOC` `monthName` `monthOnly` `dayName` `timeStr` `daysIn` `nextMonth` `ofMonth` `sum` `byCat` `uid` `isId` `idOr` `numIn` `intIn` `str` `isDK` `isMK` `isPhoto` `MAXAMT` `r2` `cleanOwner` `cleanExpense` `cleanDebt` `cleanGam` `cleanIncome` `cleanGoal` `cleanFixed` `cleanPlan` `cleanIplan` `cleanRefund` `FXLOG_KEY` `cleanFixedLog` `cleanCat` `ACC_TYPES` `cleanAcc` `cleanTr` `cleanBMove` `budOf` `budgetExpenses` `budgetSpent` `freeIncomeBalance` `freeIncomeActive` `incomeFundLabel` `incomeChangeError` `changeIncome` `paintExpenseFund` `paintIncomeFund` `cleanInst` `cleanInflow` `GOLD_KS` `cleanGold` `cleanManRates` `cleanIpFee` `cleanGoldPx` `cleanInstPay` `cleanPay` `cleanCap` `cleanCapCur` `cleanProfile` `RT` `ratesLoad` `rateFor` `manRate` `usdRate` `ratesDone` `ratesRefresh` `TRASH_DAYS` `TRASH_CLEAN` `cleanTrash` `CLEAN`
+`storageWarnAt` `storageFull` `persist` `MKEY` `mbKey` `rcDbName` `fbAppName` `MB` `ME` `KEY` `mbSave` `mbSyncName` `fileTag` `S` `AB` `syncT` `save` `syncCats` `LANG_NAMES` `LANG` `I18D` `HAS_AR` `dayCount` `trText` `trKey` `TX` `userTextCache` `isUserText` `TR_ATTRS` `trNode` `langSel` `LANG_UI` `langPaint` `PAYS` `qlPreparePays` `qlPayChoices` `PAY` `payOf` `CURRENCIES` `QL_OTHER_CURRENCIES_ENABLED` `QL_BANK_CAPTURE_ENABLED` `QL_ACTIVE_CURRENCIES` `qlCurrencyChoices` `CS` `CUR_BASE` `CUR_SKIP` `CUR_DN` `curNameAr` `curNameEn` `curAddCustom` `curMerge` `esc` `cleanE` `colr` `fmt` `money` `pad` `dayKey` `monKey` `LOC` `monthName` `monthOnly` `dayName` `timeStr` `daysIn` `nextMonth` `ofMonth` `sum` `byCat` `uid` `isId` `idOr` `numIn` `intIn` `str` `isDK` `isMK` `isPhoto` `MAXAMT` `r2` `cleanOwner` `cleanExpense` `cleanDebt` `cleanGam` `cleanIncome` `cleanGoal` `cleanFixed` `cleanPlan` `cleanIplan` `cleanRefund` `FXLOG_KEY` `cleanFixedLog` `cleanCat` `ACC_TYPES` `cleanAcc` `cleanTr` `cleanBMove` `budOf` `budgetExpenses` `budgetSpent` `freeIncomeBalance` `freeIncomeActive` `incomeFundLabel` `incomeChangeError` `changeIncome` `paintExpenseFund` `paintIncomeFund` `cleanInst` `cleanInflow` `GOLD_KS` `cleanGold` `cleanManRates` `cleanIpFee` `cleanGoldPx` `cleanInstPay` `cleanPay` `cleanCap` `cleanCapCur` `cleanProfile` `RT` `ratesLoad` `rateFor` `manRate` `usdRate` `ratesDone` `ratesRefresh` `TRASH_DAYS` `TRASH_CLEAN` `cleanTrash` `CLEAN`
 
 ### 020-theme-and-toast.js
 Theme / palette / font, toast messages, the list row of an expense.
@@ -171,6 +172,11 @@ Me / profile, app currency change and exchange rates, income list, payment metho
 
 `streaks` `incomeTotal` `paintHomeAv` `renderMe` `applyCurrency` `fillCurSelects` `WORLD_CUR` `curPool` `curAddPaint` `openCurAdd` `curPickCustom` `CURX` `CUR_NAME` `CUR_SHARED_TYPES` `curHasMoney` `curSharedBlock` `curFmtRate` `curManualAsk` `curManK` `curManPaint` `curAsk` `curScaleAll` `curApply` `curRestore` `curFixPending` `formCfg` `GOAL_EMOJIS` `openForm` `openIncome` `deleteIncome` `renderPayReport` `payLabel` `PAY_EMOJIS` `renderPayList` `lpTimer` `lpClear` `openPayForm` `deletePay` `autoBkLabel` `autoBkBusy` `bkTo` `bkDue` `bkMake` `bkHasData` `maybeAutoBackup` `backupNow`
 
+### 111-syria-pilot.js
+
+
+`lsOldToNew`
+
 ### 120-google-drive-updates-reminder.js
 Google Drive backup and restore (driveCall, restore sheet), app updates (check / download), the developer message and the periodic support reminder (nudge).
 
@@ -184,12 +190,12 @@ Recurring (fixed) expenses with their schedule rules, planned expenses, goals, p
 ### 140-native-sync-effects-welcome.js
 Syncing reminders / widget with Android, press pulse and vibration, welcome screen.
 
-`syncWidget` `syncNative` `wlMode` `wlGo` `wlModeSet` `showWelcome` `hideWelcome`
+`syncWidget` `syncNative` `wlMode` `qlIntroIndex` `qlIntroGo` `wlGo` `wlModeSet` `showWelcome` `hideWelcome`
 
 ### 150-shared-space.js
 The shared space (Firebase Firestore): create / join / approve, sharing choices, shared records.
 
-`FB_CFG` `SP_ABC` `SP_SHARE_META` `SP_EXTRA_TYPES` `spMemberIds` `fbP` `SP_RETRY_MS` `spCurrencyBlocked` `spExtraUnsubs` `spMe` `expenseCanManage` `expenseReadOnly` `cloudAmt` `hashE` `SP_CODE_LEN` `spFmt` `spCodeOk` `spNorm` `spGen` `withTimeout` `spBlankPrefs` `spNormPrefs` `spDraftPrefs` `spPrefSame` `spShareLabels` `spLocalExpenses` `spCountLocal` `spErrMsg` `spCleanRecovery` `spCleanMembership` `spRecoverySnapshot` `spSeedRecovery` `fbInit` `spSetStatus` `spTypeRows` `spRenderSetupTypes` `spRenderShareTypes` `spRenderSharedData` `renderSpace` `spManageOn` `spManage` `spQueue` `spStop` `spStopJoinWatch` `spActivateJoin` `spWatchJoinRequest` `spDecideRequest` `spPurgeOthers` `spDetach` `spLocalLeave` `spReadOnce` `spWipeSpace` `spIsClosed` `SP_CLOSED_MSG` `spRemovedCheck` `spCheckRemoved` `spRemoveMember` `spClearOldId` `spApply` `spIncoming` `spPushBusy` `spRestoreReadOnlyExpenses` `spPush` `spStable` `spByTag` `spItemClean` `spClone` `rpK` `spReportRows` `spBuildLocalRows` `spDocId` `spBase` `spMergeList` `spMergeMap` `spMerge3` `spApplyShared` `spTypesBusy` `spPushTypes` `spEnsureMemberProfile` `spListen` `spListenInner` `openSpPanel` `spPanelClose` `armBtn` `spLeaving` `copyText` `RC` `rcDB` `rcTx` `rcPut` `rcGet` `rcDel`
+`FB_CFG` `SP_ABC` `SP_SHARE_META` `SP_EXTRA_TYPES` `spMemberIds` `fbP` `SP_RETRY_MS` `spCurrencyBlocked` `spExtraUnsubs` `spMe` `expenseCanManage` `expenseReadOnly` `cloudAmt` `hashE` `SP_CODE_LEN` `spFmt` `spCodeOk` `spNorm` `spGen` `withTimeout` `spBlankPrefs` `spNormPrefs` `spDraftPrefs` `spPrefSame` `spShareLabels` `spLocalExpenses` `spCountLocal` `spErrMsg` `spCleanRecovery` `spCleanMembership` `spRecoverySnapshot` `spSeedRecovery` `fbInit` `spSetStatus` `spTypeRows` `spRenderSetupTypes` `spRenderShareTypes` `spRenderSharedData` `renderSpace` `spManageOn` `spManage` `spQueue` `spStop` `spStopJoinWatch` `spActivateJoin` `spWatchJoinRequest` `spDecideRequest` `spPurgeOthers` `spDetach` `spLocalLeave` `spReadOnce` `spWipeSpace` `spIsClosed` `SP_CLOSED_MSG` `spRemovedCheck` `spCheckRemoved` `spRemoveMember` `spClearOldId` `spApply` `spIncoming` `spPushBusy` `spRestoreReadOnlyExpenses` `spPush` `spStable` `spByTag` `spItemClean` `spClone` `rpK` `spReportRows` `spBuildLocalRows` `spDocId` `spBase` `spMergeList` `spMergeMap` `spMerge3` `spApplyShared` `spTypesBusy` `spPushTypes` `spEnsureMemberProfile` `spListen` `spListenInner` `openSpPanel` `spPanelClose` `armBtn` `spLeaving` `copyText` `QL_STUDIO_SUPPORT` `qlSupportPaint` `RC` `rcDB` `rcTx` `rcPut` `rcGet` `rcDel`
 
 ### 160-receipts.js
 Receipt photos (IndexedDB) and OCR.

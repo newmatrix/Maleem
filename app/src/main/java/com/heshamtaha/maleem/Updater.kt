@@ -29,7 +29,7 @@ import java.security.MessageDigest
  * Android itself also refuses an APK signed with another key.
  */
 object Updater {
-    const val UPDATE_URL = "https://raw.githubusercontent.com/newmatrix/Maleem/main/update.json"
+    const val UPDATE_URL = "https://offline.invalid/update.json"
     private const val PREFS = "maleem_update"
     private const val CHECK_EVERY = 6 * 60 * 60 * 1000L
     private const val MAX_APK = 150L * 1024 * 1024

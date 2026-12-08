@@ -149,6 +149,19 @@ function renderHome(){
          <div class="st"><small>عدد المصاريف</small><b>${money(cnt)}</b></div></div><div class="hero-go" id="heroGo" role="button" tabindex="0">شوف التفاصيل <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 6l-6 6 6 6"/></svg></div>`;
   }
   $('#hero').innerHTML=h;
+  /* Read-only calendar-month overview. Preserve budget-period semantics in the existing hero. */
+  {
+    const en=LANG==='en', list=ofMonth(mk), expense=sum(list), income=r2(S.inflows.filter(x=>monKey(x.ts)===mk).reduce((a,x)=>a+x.amount,0)), totals=moneyTotals();
+    const cur=esc(CS()), value=n=>money(n)+' <small>'+cur+'</small>';
+    const balance=S.moneyView==='off'?null:(!S.accounts.length?null:totals.tot);
+    const balNote=S.moneyView==='off'?(en?'Hidden in account settings':'مخفي في إعدادات الحسابات'):(!S.accounts.length?(en?'Add an account':'أضف حساباً أولاً'):(totals.missing.length?(en?'Partial total: missing exchange rates':'إجمالي جزئي: أسعار صرف مفقودة'):(en?'Recorded accounts and savings':'أرصدة الحسابات والمدخرات المسجلة')));
+    $('#qlOverview').innerHTML=`<div class="ql-balance"><span class="ql-card-label">${en?'Total balance':'إجمالي الرصيد'}</span><b class="ql-private">${balance===null?'—':value(balance)}</b><small>${balNote}</small></div><div class="ql-month-pair"><div class="ql-income"><span class="ql-card-label">↗ ${en?'Monthly income':'دخل الشهر'}</span><b class="ql-private">${value(income)}</b></div><div class="ql-expense"><span class="ql-card-label">↘ ${en?'Monthly expenses':'مصروفات الشهر'}</span><b class="ql-private">${value(expense)}</b></div></div>`;
+    const entries=Object.entries(byCat(list)).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
+    const top=entries.slice(0,4);if(entries.length>4)top.push(['__rest',entries.slice(4).reduce((n,x)=>n+x[1],0)]);
+    const total=top.reduce((n,x)=>n+x[1],0), colors=['#174D35','#B38A42','#D4B577','#789481','#E6D8B8'];
+    let progress=0;const segments=top.map((x,i)=>{const start=progress;progress+=x[1]/total*100;return colors[i]+' '+start+'% '+progress+'%'});
+    $('#qlDistribution').innerHTML=total>0?`<div class="ql-dist-head">${en?'Spending by category':'توزيع المصروفات'}</div><div class="ql-dist-body ql-private"><div class="ql-ring" style="--ql-ring:conic-gradient(${segments.join(',')})"><div><b>${money(expense)}</b><small>${cur}</small></div></div><div class="ql-legend">${top.map(([id,n],i)=>`<div><i style="background:${colors[i]}"></i><span>${esc(id==='__rest'?(en?'Other categories':'بقية التصنيفات'):TX((CAT[id]||CAT.other).name))}</span><strong>${Math.round(n/total*100)}%</strong></div>`).join('')}</div></div>`:`<div class="ql-dist-head">${en?'Spending by category':'توزيع المصروفات'}</div><p class="hint">${en?'No spending recorded this month.':'لا توجد مصروفات مسجلة هذا الشهر.'}</p>`;
+  }
   $('#freeWallet').hidden=!freeIncomeActive();
   $('#freeWallet').innerHTML=freeIncomeActive()?`<div class="fw-amt">${money(freeIncomeBalance())} ${CS()}</div><p class="hint center">${esc(TX('منفصل عن ميزانية المرتب؛ الرصيد الباقي بيكمل للفترات الجاية.'))}</p>`:'';
   if(!fixed) countUp($('#heroBig'),spent);

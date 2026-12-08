@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Qirsh & Lira test emblem; original raster assets are retained. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+  <group android:pivotX="256" android:pivotY="256" android:scaleX="0.75" android:scaleY="0.75">
+    <path android:fillColor="#34564B" android:pathData="M111,390 L111,238 C111,155 180,104 256,49 C332,104 401,155 401,238 L401,390 Z"/>
+    <path android:fillColor="#EAE7DB" android:pathData="M143,380 L143,239 C143,176 199,126 256,84 C313,126 369,176 369,239 L369,380 Z"/>
+    <path android:fillColor="#34564B" android:pathData="M160,373 L160,239 C160,183 210,139 256,105 C302,139 352,183 352,239 L352,373 Z"/>
+    <path android:fillColor="#AD9168" android:pathData="M256,127 L270,154 L300,145 L290,174 L316,190 L286,199 L289,228 L263,212 L256,240 L249,212 L223,228 L226,199 L196,190 L222,174 L212,145 L242,154 Z"/>
+    <path android:fillColor="#E2B96E" android:strokeColor="#AD9168" android:strokeWidth="5" android:pathData="M256,223 C241,214 235,228 234,242 C232,262 245,273 258,270 C275,265 282,247 277,234 C273,224 266,220 256,223 Z"/>
+    <path android:fillColor="#34564B" android:strokeColor="#AD9168" android:strokeWidth="7" android:pathData="M200,292 Q183,312 183,337 Q183,386 254,386 Q325,386 325,337 Q325,312 308,292 Z"/>
+    <path android:fillColor="#E2B96E" android:strokeColor="#AD9168" android:strokeWidth="5" android:pathData="M191,285 A63,17 0 1,0 317,285 A63,17 0 1,0 191,285 Z"/>
+    <path android:fillColor="#34564B" android:pathData="M230,281 L278,281 L278,289 L230,289 Z"/>
+    <path android:fillColor="#00000000" android:strokeColor="#EAE7DB" android:strokeWidth="5" android:pathData="M254,329 L274,351 L254,373 L234,351 Z M212,341 L220,351 L212,361 L204,351 Z M296,341 L304,351 L296,361 L288,351 Z"/>
+    <path android:fillColor="#E2B96E" android:strokeColor="#AD9168" android:strokeWidth="4" android:pathData="M323,340 L323,377 Q345,392 367,377 L367,340 Q345,325 323,340 Z M323,352 Q345,366 367,352 M323,364 Q345,378 367,364"/>
+    <path android:fillColor="#34564B" android:pathData="M94,411 Q167,367 242,400 T420,391 Q343,439 253,421 T94,411 Z"/>
+    <path android:fillColor="#AD9168" android:pathData="M94,411 Q167,381 242,411 T361,428 Q295,452 225,426 T94,411 Z"/>
+  </group>
+</vector>

@@ -72,7 +72,7 @@ function openAccSheet(id){
   const a=id?ACC(id):null; accEdit=a?a.id:null; accType=a?a.type:'bank'; accDelAsk=false; accSav=!!(a&&a.sav);
   $('#accTitle').textContent=a?(a.sav?'تعديل المدخرات':'تعديل حساب'):'حساب جديد';
   $('#accName').value=a?a.name:''; $('#accBank').value=a?a.bank:''; $('#accLast4').value=a?a.last4:''; $('#accPhone').value=a?a.phone:'';
-  $('#accCur').innerHTML=CURRENCIES.map(c=>`<option value="${c.id}">${c.n} (${c.s})</option>`).join('');
+  $('#accCur').innerHTML=qlCurrencyChoices(a?a.cur:S.currency).map(c=>`<option value="${c.id}">${c.n} (${c.s})</option>`).join('');
   $('#accCur').value=a?a.cur:S.currency; const used=!!(a&&accUsed(a.id)); $('#accCur').disabled=used; $('#accCurNote').hidden=!used;
   accBalInit=a?String(accBal(a.id)):''; $('#accBal').value=accBalInit; $('#accBalLab').textContent=a?'الرصيد الحالي':'الرصيد دلوقتي';
   $('#accLow').value=a&&a.low?a.low:''; $('#accRecon').hidden=!a; $('#accCashRow').hidden=!(a&&a.type!=='cash');

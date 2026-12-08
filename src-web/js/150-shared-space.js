@@ -80,6 +80,7 @@ function spSeedRecovery(){
   return true;
 }
 function fbInit(){
+  return Promise.reject({code:'pilot-offline'}); // No shared-space access in the Syria pilot.
   if(fbP) return fbP;
   fbP=loadScript('libs/fb.js').then(async()=>{
     const F=window.FB, app=ME.id==='m1'?F.initializeApp(FB_CFG):F.initializeApp(FB_CFG,fbAppName(ME.id)); // each member has his own anonymous account
@@ -604,8 +605,17 @@ $('#spCancelRequest').onclick=async()=>{
   }catch(e){toast(e&&e.code==='permission-denied'?'تعذر إلغاء الطلب. تأكد من نشر قواعد Firestore الجديدة':spErrMsg(e))}
 };
 async function copyText(c){try{await navigator.clipboard.writeText(c);return true}catch(e){const t=document.createElement('textarea');t.value=c;t.setAttribute('readonly','');t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}t.remove();return ok}}
-$('#supVfc').onclick=async()=>{const ok=await copyText('01001649278');
-  toast(ok?'اتنسخ الرقم 01001649278. افتح تطبيق محفظتك واختار «تحويل لمحفظة» والصق الرقم':'رقم فودافون كاش: 01001649278',null,null,6000)};
+// Official public support identifiers are intentionally empty until the studio confirms them.
+const QL_STUDIO_SUPPORT={shamcash:'',syriatelcash:''};
+function qlSupportPaint(){
+  for(const [id,value] of Object.entries(QL_STUDIO_SUPPORT)){
+    const b=$('#sup-'+id);b.hidden=!value;
+    b.querySelector('small').textContent=value;
+    b.onclick=async()=>{if(!value)return;const ok=await copyText(value);toast(ok?(LANG==='en'?'Copied':'تم النسخ'):value)};
+  }
+  $('#qlSupportPending').hidden=Object.values(QL_STUDIO_SUPPORT).some(Boolean);
+}
+qlSupportPaint();
 $('#spCopy').onclick=async()=>{if(!S.space)return;const c=spFmt(S.space.code);try{await navigator.clipboard.writeText(c)}catch(e){const t=document.createElement('textarea');t.value=c;document.body.appendChild(t);t.select();try{document.execCommand('copy')}catch(_){}t.remove()}toast('اتنسخ الكود: '+c)};
 window.addEventListener('online',()=>{if(S.space&&!spUnsub)spListen();else if(S.space&&spUnsub&&spReady){spPush();spPushTypes()}});
 

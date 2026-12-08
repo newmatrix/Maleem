@@ -178,6 +178,7 @@ function rcLoad(){
 const CAP_SHOW=3;
 let capExpanded=false, capDetail=null;
 function capPull(){
+  if(!QL_BANK_CAPTURE_ENABLED)return false;
   if(!AB||!AB.takeCaptures) return false;
   let arr=[]; try{arr=JSON.parse(AB.takeCaptures()||'[]')}catch(e){}
   const have=new Set((S.capQ||[]).map(q=>q.id));
@@ -190,6 +191,7 @@ function capPull(){
   S.capQ=add.concat(S.capQ||[]).sort((a,b)=>b.at-a.at).slice(0,30); save(); return true;
 }
 window.__captures=show=>{
+  if(!QL_BANK_CAPTURE_ENABLED)return;
   const got=capPull();
   if(show){capWanted=true; setTimeout(runQuickAdd,150)}
   else if(got) renderHome();

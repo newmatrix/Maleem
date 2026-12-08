@@ -8,7 +8,7 @@
         android:shortcutLongLabel="@string/shortcut_add_long">
         <intent
             android:action="com.heshamtaha.maleem.ADD_EXPENSE"
-            android:targetPackage="com.heshamtaha.maleem"
+            android:targetPackage="com.levantstudio.qirshlira"
             android:targetClass="com.heshamtaha.maleem.MainActivity" />
     </shortcut>
     <shortcut
@@ -19,7 +19,7 @@
         android:shortcutLongLabel="@string/shortcut_voice_long">
         <intent
             android:action="com.heshamtaha.maleem.ADD_EXPENSE_VOICE"
-            android:targetPackage="com.heshamtaha.maleem"
+            android:targetPackage="com.levantstudio.qirshlira"
             android:targetClass="com.heshamtaha.maleem.MainActivity" />
     </shortcut>
 </shortcuts>

@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Default (any language that is not Arabic). The Arabic names are in values-ar/strings.xml. -->
-    <string name="app_name">Maleem</string>
+    <string name="app_name">Qirsh &amp; Lira</string>
     <string name="shortcut_add">New expense</string>
     <string name="shortcut_add_long">Add a new expense</string>
     <string name="shortcut_voice">Voice expense</string>
     <string name="shortcut_voice_long">Add an expense by voice</string>
-    <string name="widget_small_label">Maleem (small)</string>
-    <string name="widget_medium_label">Maleem (medium)</string>
+    <string name="widget_small_label">Qirsh &amp; Lira (small)</string>
+    <string name="widget_medium_label">Qirsh &amp; Lira (medium)</string>
     <string name="widget_small_desc">Today\'s spending and two quick-add buttons</string>
     <string name="widget_medium_desc">Spending against the budget and two quick-add buttons</string>
     <string name="tile_voice">Voice expense</string>
-    <string name="capture_label">Maleem: record expenses from bank and wallet notifications</string>
+    <string name="capture_label">Qirsh &amp; Lira: record expenses from bank and wallet notifications</string>
 </resources>

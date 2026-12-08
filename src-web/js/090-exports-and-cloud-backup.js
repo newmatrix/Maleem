@@ -5,7 +5,7 @@ async function toB64(data){const blob= data instanceof Blob? data : new Blob([da
   let s=''; for(let i=0;i<buf.length;i+=0x8000) s+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000)); return btoa(s)}
 async function saveFile(filename,data){
   if(AB){ try{ const r=AB.saveFile(filename,await toB64(data),mimeOf(filename));
-      toast(r===true||r==='ok'?'اتحفظ في التنزيلات ← Maleem': r==='perm'?'اسمح للتطبيق بحفظ الملفات من الرسالة اللي ظهرت، وبعدين احفظ تاني':'معرفناش نحفظ الملف') }catch(e){toast('معرفناش نحفظ الملف')} return }
+      toast(r===true||r==='ok'?'اتحفظ في التنزيلات ← Qirsh-Lira': r==='perm'?'اسمح للتطبيق بحفظ الملفات من الرسالة اللي ظهرت، وبعدين احفظ تاني':'معرفناش نحفظ الملف') }catch(e){toast('معرفناش نحفظ الملف')} return }
   if(!downloads){toast('الحفظ مش متاح في العرض ده');return}
   try{await downloads.save({filename,data});toast('اتحفظ الملف')}
   catch(err){ if(err&&err.code==='declined') return; toast(err&&err.code==='rate_limited'?'استنى ثانية وجرب تاني':'معرفناش نحفظ الملف') }
@@ -124,7 +124,7 @@ async function exportPdf(all){
   if(!months.length||(!all&&!reportHasData(repP(curMonth)))){toast('مفيش مصاريف تتحفظ');return}
   toast('بيتجهز ملف PDF...');
   const box=$('#pdfReport');
-  box.innerHTML=`<h1>مليم</h1><div style="color:#53706F">تقرير ${all?repAllWord():repName(repP(curMonth))} · اتعمل ${shortDate(Date.now())}</div>`+(repPd()>1?`<div style="color:#53706F;font-size:12px">الفترة بتبدأ يوم ${repPd()} من كل شهر (يوم القبض)</div>`:'')+
+  box.innerHTML=`<h1>قرش وليرة</h1><div style="color:#53706F">تقرير ${all?repAllWord():repName(repP(curMonth))} · اتعمل ${shortDate(Date.now())}</div>`+(repPd()>1?`<div style="color:#53706F;font-size:12px">الفترة بتبدأ يوم ${repPd()} من كل شهر (يوم القبض)</div>`:'')+
    months.map(mk=>{const P=repP(mk), l=ofPeriod(P), c=byCat(l), t=sum(l);
      return `<h2>${repName(P)} · الإجمالي ${fmt(t)} ${CS()}</h2>
      <table><tr><th>الفئة</th><th>المبلغ (${CS()})</th><th>النسبة</th></tr>${Object.keys(c).sort((a,b)=>c[b]-c[a]).map(k=>`<tr><td>${esc((CAT[k]||CAT.other).name)}</td><td>${fmt(c[k])}</td><td>${Math.round(c[k]/t*100)}%</td></tr>`).join('')}</table>
@@ -184,7 +184,7 @@ function yearReportHtml(Y){
   const rows=per.map(P=>{const l=ofPeriod(P), inc=r2(S.inflows.filter(x=>x.ts>=P.start&&x.ts<P.next).reduce((a,x)=>a+x.amount,0)); return {P,l,t:sum(l),inc}});
   const all=rows.flatMap(r=>r.l), tExp=r2(sum(all)), tInc=r2(rows.reduce((a,r)=>a+r.inc,0)), c=byCat(all);
   const hi=rows.slice().sort((a,b)=>b.t-a.t)[0], lo=rows.slice().sort((a,b)=>a.t-b.t)[0], avg=rows.length?tExp/rows.length:0;
-  let h=`<h1>مليم</h1><div style="color:#53706F">تقرير سنة ${Y} · اتعمل ${shortDate(Date.now())}</div>`;
+  let h=`<h1>قرش وليرة</h1><div style="color:#53706F">تقرير سنة ${Y} · اتعمل ${shortDate(Date.now())}</div>`;
   h+=`<h2>ملخص السنة · إجمالي المصاريف ${fmt(tExp)} ${cs}</h2>`;
   h+=`<table><tr><th>${repPd()===1?'الشهر':'الفترة'}</th><th>عدد المصاريف</th><th>المصروف (${cs})</th><th>الدخل المستلم (${cs})</th><th>الصافي (${cs})</th></tr>${rows.map(r=>`<tr><td>${esc(repName(r.P))}</td><td>${r.l.length}</td><td>${fmt(r.t)}</td><td>${fmt(r.inc)}</td><td>${fmt(r2(r.inc-r.t))}</td></tr>`).join('')}<tr><td><b>الإجمالي</b></td><td><b>${all.length}</b></td><td><b>${fmt(tExp)}</b></td><td><b>${fmt(tInc)}</b></td><td><b>${fmt(r2(tInc-tExp))}</b></td></tr></table>`;
   if(hi) h+=`<div style="margin-top:10px">متوسط الصرف ${fmt(r2(avg))} ${cs} ${repPd()===1?'في الشهر':'في الفترة'}. ${repPd()===1?'أكتر شهر صرفت فيه':'أكتر فترة صرفت فيها'}: ${esc(repName(hi.P))} (${fmt(hi.t)}).${rows.length>1?` وأقل ${repPd()===1?'شهر':'فترة'}: ${esc(repName(lo.P))} (${fmt(lo.t)}).`:''}</div>`;
@@ -224,7 +224,7 @@ $('#expCancel').onclick=closeSheets;
 /* Cloud backup */
 let db=null, myId=null;
 async function backupDoc(){return db.collection('data/users/'+myId).doc(ME.id==='m1'?'backup':'backup-'+ME.id)}
-const backupData=()=>({space:spCleanMembership(S.space),spaceRecovery:spRecoverySnapshot(),expenses:S.expenses,budget:S.budget,budgetMode:S.budgetMode,payday:S.payday,cats:S.cats,debts:S.debts,gams:S.gams,profile:S.profile,since:S.since,incomes:S.incomes,goals:S.goals,saveTarget:S.saveTarget,currency:S.currency,fixed:S.fixed,fixedLog:S.fixedLog,plans:S.plans,iplans:S.iplans,refunds:S.refunds,capCurBy:S.capCurBy,closedP:S.closedP,pays:S.pays,lastPay:S.lastPay,accounts:S.accounts,transfers:S.transfers,bMoves:S.bMoves,insts:S.insts,instPays:S.instPays,inflows:S.inflows,gold:S.gold,goldPx:S.goldPx,manRates:S.manRates,payType:S.payType,payAnchor:S.payAnchor,prefs:{lang:S.lang||LANG,moneyView:S.moneyView,theme:S.theme,accent:S.accent,style:S.style,look:S.look,font:S.font,fontW:S.fontW,curs:S.curs,press:S.press,trans:S.trans,haptic:S.haptic,fabPin:S.fabPin,blockScreenshots:S.blockScreenshots,catGrouping:S.catGrouping,fixedLinks:S.fixedLinks,alert80:S.alert80,alertPct:S.alertPct,remind:S.remind,remindAt:S.remindAt,dueRemind:S.dueRemind,autoBkDays:S.autoBkDays,sumOn:S.sumOn,homeHide:S.homeHide,ipFee:S.ipFee}});
+const backupData=()=>({space:spCleanMembership(S.space),spaceRecovery:spRecoverySnapshot(),expenses:S.expenses,budget:S.budget,budgetMode:S.budgetMode,payday:S.payday,cats:S.cats,debts:S.debts,gams:S.gams,profile:S.profile,since:S.since,incomes:S.incomes,goals:S.goals,saveTarget:S.saveTarget,currency:S.currency,fixed:S.fixed,fixedLog:S.fixedLog,plans:S.plans,iplans:S.iplans,refunds:S.refunds,capCurBy:S.capCurBy,closedP:S.closedP,pays:S.pays,lastPay:S.lastPay,qlPayDefaults:S.qlPayDefaults,accounts:S.accounts,transfers:S.transfers,bMoves:S.bMoves,insts:S.insts,instPays:S.instPays,inflows:S.inflows,gold:S.gold,goldPx:S.goldPx,manRates:S.manRates,payType:S.payType,payAnchor:S.payAnchor,prefs:{lang:S.lang||LANG,moneyView:S.moneyView,theme:S.theme,accent:S.accent,style:S.style,look:S.look,font:S.font,fontW:S.fontW,curs:S.curs,press:S.press,trans:S.trans,haptic:S.haptic,fabPin:S.fabPin,blockScreenshots:S.blockScreenshots,catGrouping:S.catGrouping,fixedLinks:S.fixedLinks,alert80:S.alert80,alertPct:S.alertPct,remind:S.remind,remindAt:S.remindAt,dueRemind:S.dueRemind,autoBkDays:S.autoBkDays,sumOn:S.sumOn,homeHide:S.homeHide,ipFee:S.ipFee}});
 let restoreReloadT;
 function applyBackup(p,at,onUndo){
   clearTimeout(restoreReloadT);
@@ -254,7 +254,7 @@ function applyBackup(p,at,onUndo){
   if(p.profile&&typeof p.profile==='object') S.profile=cleanProfile(p.profile);
   if(MB.list.length>1&&ME.name) S.profile.name=ME.name; // a backup restored into a member keeps that member's name
   if(p.fixedLog&&typeof p.fixedLog==='object') S.fixedLog=cleanFixedLog(p.fixedLog);
-  {const ps=Array.isArray(p.pays)?p.pays.map(cleanPay).filter(Boolean):[]; if(ps.length){S.pays=ps; if(!S.pays.some(x=>x.id==='cash')) S.pays.unshift({...PAYS[0]})}}
+  {const ps=Array.isArray(p.pays)?p.pays.map(cleanPay).filter(Boolean):[]; if(ps.length){S.pays=ps; S.qlPayDefaults=p.qlPayDefaults===1?1:0; qlPreparePays(S)}}
   if(isId(p.lastPay)) S.lastPay=p.lastPay;
   syncPays();
   if(p.prefs&&typeof p.prefs==='object'){const f=p.prefs;
@@ -303,7 +303,7 @@ $('#restoreFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   let b=null; try{b=await bkOpen(await f.text())}catch(err){}
   if(b&&b.cancel){toast('اتلغت الاستعادة');return}
-  if(!b){toast('الملف ده مش نسخة احتياطية من مليم');return}
+  if(!b){toast('الملف ده مش نسخة احتياطية من قرش وليرة');return}
   bkRestore(b,b.o.at||f.lastModified||Date.now());
 };
 /* ===== Import expenses from a PDF / Excel / CSV / text file =====

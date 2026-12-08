@@ -114,7 +114,7 @@ var splashQ=[];
 function afterSplash(fn){ if(document.documentElement.classList.contains('splash-on')) splashQ.push(fn); else fn() }
 function lockPaintKind(){const T=lkS(), pass=T.lockKind==='pass', nm=LK?LK.name:ME.name;
   $('#lockDots').hidden=pass; $('#lockPad').hidden=pass; $('#lockPassBox').hidden=!pass;
-  $('#lockName').textContent=MB.list.length>1&&nm?nm:'مليم'; $('#lockSwitch').hidden=MB.list.length<2;
+  $('#lockName').textContent=MB.list.length>1&&nm?nm:(LANG==='en'?'Qirsh & Lira':'قرش وليرة'); $('#lockSwitch').hidden=MB.list.length<2;
   $('#bioBtn').hidden=!(AB&&T.bio&&lkHas(T))}
 async function lockPassTry(){
   if(lockBusy) return; if(pinWait()){lockMsgPaint();shake($('#lockPassBox'));return}

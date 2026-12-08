@@ -22,7 +22,7 @@ object DriveBackup {
     private const val API = "https://www.googleapis.com/drive/v3"
     private const val UPLOAD = "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id"
     private const val FOLDER_MIME = "application/vnd.google-apps.folder"
-    private const val FOLDER_NAME = "Maleem"
+    private const val FOLDER_NAME = "Qirsh-Lira"
     private const val PREFS = "maleem_drive"
     private const val KEEP = 7
 
@@ -66,7 +66,7 @@ object DriveBackup {
         call("GET", "$API/about?fields=${enc("user(emailAddress)")}", token).optJSONObject("user")?.optString("emailAddress") ?: ""
 
     private fun folderId(c: Context, token: String, account: String, fresh: Boolean): String {
-        val key = "folder:${account.lowercase()}"
+        val key = "folder:qirsh-lira:${account.lowercase()}"
         if (!fresh) prefs(c).getString(key, null)?.let { id ->
             // the user may have moved the folder to the trash: then make a new one instead of uploading into the trash
             val ok = try { !call("GET", "$API/files/${enc(id)}?fields=trashed", token).optBoolean("trashed", false) }
@@ -127,7 +127,7 @@ object DriveBackup {
      * drive.file only ever shows files this app made, so this finds them even if the user moved the "Maleem" folder.
      */
     fun list(token: String): JSONArray {
-        val query = "mimeType='application/json' and name contains 'Maleem' and trashed=false"
+        val query = "mimeType='application/json' and (name contains 'Maleem' or name contains 'Qirsh-Lira') and trashed=false"
         val out = JSONArray()
         var page: String? = null
         var rounds = 0
@@ -140,7 +140,7 @@ object DriveBackup {
             for (i in 0 until files.length()) {
                 val f = files.optJSONObject(i) ?: continue
                 val name = f.optString("name")
-                if (!name.startsWith("Maleem") || !name.endsWith(".json")) continue
+                if ((!name.startsWith("Maleem") && !name.startsWith("Qirsh-Lira")) || !name.endsWith(".json")) continue
                 val at = try { Instant.parse(f.optString("createdTime")).toEpochMilli() } catch (_: Exception) { 0L }
                 out.put(JSONObject().put("id", f.optString("id")).put("name", name).put("at", at)
                     .put("size", f.optString("size").toLongOrNull() ?: 0L))
@@ -177,5 +177,5 @@ object DriveBackup {
         } finally { conn.disconnect() }
     }
 
-    fun forget(c: Context, account: String) { prefs(c).edit().remove("folder:${account.lowercase()}").apply() }
+    fun forget(c: Context, account: String) { prefs(c).edit().remove("folder:qirsh-lira:${account.lowercase()}").apply() }
 }
