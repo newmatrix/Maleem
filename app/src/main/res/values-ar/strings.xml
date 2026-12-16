@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Arabic phones (any ar-* locale). Every other language uses values/strings.xml (English). -->
-    <string name="app_name">مليم</string>
+    <string name="app_name">مليم سوريا - تجريبي</string>
     <string name="shortcut_add">مصروف جديد</string>
     <string name="shortcut_add_long">سجل مصروف جديد</string>
     <string name="shortcut_voice">تسجيل مصروف بالصوت</string>

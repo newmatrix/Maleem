@@ -80,6 +80,7 @@ function spSeedRecovery(){
   return true;
 }
 function fbInit(){
+  return Promise.reject({code:'pilot-offline'}); // No shared-space access in the Syria pilot.
   if(fbP) return fbP;
   fbP=loadScript('libs/fb.js').then(async()=>{
     const F=window.FB, app=ME.id==='m1'?F.initializeApp(FB_CFG):F.initializeApp(FB_CFG,fbAppName(ME.id)); // each member has his own anonymous account
