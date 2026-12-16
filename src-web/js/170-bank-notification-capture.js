@@ -85,6 +85,7 @@ function capLabel(e,pl){
 }
 function renderCaps(){
   const box=$('#capBox'), q=S.capQ||[];
+  if(!QL_BANK_CAPTURE_ENABLED){box.innerHTML='';return}
   if(!q.length){box.innerHTML='';return}
   const view=capView(), list=capExpanded? view : view.slice(0,CAP_SHOW);
   box.innerHTML=`<div class="upc cap"><div class="upc-h"><b>💳 عمليات لقطناها (${q.length})</b><button type="button" data-capall>تجاهل الكل</button></div>
@@ -96,7 +97,7 @@ function renderCaps(){
       <div class="ut" data-capdet="${esc(e.id)}"><b>${money(c.amount)} <small style="display:inline">${capCur(c)}</small></b>
         <small>${esc(title)}${!e.pair&&c.merchant&&c.source?' · '+esc(c.source):''} · ${esc(capAgo(c.at))}</small>
         ${lab?`<small class="cap-acc">${lab}</small>`:''}${!e.pair?`<button type="button" class="cap-alt" data-capask="${esc(e.id)}">نوع تاني؟</button>`:''}
-        ${capDetail===e.id?`<div class="cap-det">${esc(c.text)}${e.pair&&e.i?'<br>'+esc(e.i.text):''}${e.pair?`<button type="button" data-capsplit="${esc(e.id)}">مش تحويل؟ سجّلهم لوحدهم</button>`:''}${!e.pair&&c.pkg?`<label class="cap-cur"><span>عملة عمليات التطبيق ده</span><select data-capcur="${esc(c.pkg)}" aria-label="عملة عمليات التطبيق ده"><option value="">زي ما في الرسالة</option>${CURRENCIES.map(x=>`<option value="${esc(x.id)}"${S.capCurBy[c.pkg]===x.id?' selected':''}>${esc(x.id)} ${esc(curSym(x.id))}</option>`).join('')}</select></label>`:''}${!e.pair?`<button type="button" data-capteach="${esc(c.id)}">الرسالة دي مش مفهومة؟ ابعتها كمثال</button>`:''}${!e.pair&&c.pkg?`<button type="button" data-capblock="${esc(c.id)}">تجاهل كل اللي جاي من «${esc(c.source||'التطبيق ده')}»</button>`:''}</div>`:''}</div>
+        ${capDetail===e.id?`<div class="cap-det">${esc(c.text)}${e.pair&&e.i?'<br>'+esc(e.i.text):''}${e.pair?`<button type="button" data-capsplit="${esc(e.id)}">مش تحويل؟ سجّلهم لوحدهم</button>`:''}${!e.pair&&c.pkg?`<label class="cap-cur"><span>عملة عمليات التطبيق ده</span><select data-capcur="${esc(c.pkg)}" aria-label="عملة عمليات التطبيق ده"><option value="">زي ما في الرسالة</option>${qlCurrencyChoices(S.capCurBy[c.pkg]).map(x=>`<option value="${esc(x.id)}"${S.capCurBy[c.pkg]===x.id?' selected':''}>${esc(x.id)} ${esc(curSym(x.id))}</option>`).join('')}</select></label>`:''}${!e.pair?`<button type="button" data-capteach="${esc(c.id)}">الرسالة دي مش مفهومة؟ ابعتها كمثال</button>`:''}${!e.pair&&c.pkg?`<button type="button" data-capblock="${esc(c.id)}">تجاهل كل اللي جاي من «${esc(c.source||'التطبيق ده')}»</button>`:''}</div>`:''}</div>
       <div class="cap-act"><button type="button" class="cap-ok" data-capok="${esc(e.id)}">${btn}</button><button type="button" class="cap-no" data-capno="${esc(e.id)}" aria-label="تجاهل العملية دي">✕</button></div></div>`}).join('')}
     ${view.length>CAP_SHOW?`<button type="button" class="cap-more" data-capmore>${capExpanded?'عرض أقل':'+ '+(view.length-CAP_SHOW)+' كمان'}</button>`:''}</div>`;
 }
@@ -107,12 +108,14 @@ const ipFeeOf=a=>r2(Math.min(S.ipFee.max,Math.max(S.ipFee.min,a*S.ipFee.pct/100)
    the message does not already talk about a fee (then it is probably the fee itself, or the amount already includes it) */
 function capFeeIncluded(c){return /رسوم|عمولة|عموله|مصاريف الخدمة|\bfees?\b|\bcharges?\b/i.test(capDigits((c.text||'')+' '+(c.merchant||'')))}
 function capIpFee(c){
+  if(!QL_BANK_CAPTURE_ENABLED)return 0;
   if(!S.ipFee.on||S.currency!=='EGP'||c.dir!=='out'||c.method!=='instapay') return 0;
   if(capCurrency(c)!=='EGP') return 0;
   if(/رسوم|عمولة|عموله|مصاريف الخدمة|\bfees?\b|\bcharges?\b/i.test(capDigits((c.text||'')+' '+(c.merchant||'')))) return 0;
   return ipFeeOf(c.amount);
 }
 function capConfirm(e){
+  if(!QL_BANK_CAPTURE_ENABLED)return;
   const pl=capPlan(e), c=e.pair?e.o:e.c;
   if(pl.kind==='ask'){ openCapAsk(e,pl); return }
   if(pl.kind==='cashx'){ capRemove(c.id,'اتشال السحب: مش هيتحسب مصروف'); return }
@@ -128,6 +131,7 @@ function capConfirm(e){
 /* --- "which account / what kind?" when the app is not sure --- */
 var caFor=null, caMode='';
 function openCapAsk(e,pl){
+  if(!QL_BANK_CAPTURE_ENABLED)return;
   caFor=e.id; const c=e.pair?e.o:e.c, isIn=!e.pair&&c.dir==='in', was=pl.was||'', hasAcc=!!S.accounts.length;
   caMode= pl.mode==='transfer'||e.pair||was==='transfer'? 'transfer' : isIn? (was==='debtback'||was==='refund'?was:'income')
     : (pl.mode==='cash'||was==='cash'||was==='cashx')? (hasAcc?'cash':'cashx') : 'expense';

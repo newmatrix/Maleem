@@ -28,7 +28,7 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
         run: |
           {
-            echo "## Release key (package com.heshamtaha.maleem)"
+            echo "## Release key (package com.levantstudio.qirshlira)"
             if [ -z "$KEYSTORE_BASE64" ]; then
               echo "The secret KEYSTORE_BASE64 is missing."
             else
@@ -39,7 +39,7 @@ jobs:
               rm -f "$RUNNER_TEMP/k.jks"
             fi
             echo
-            echo "## Test key (package com.heshamtaha.maleem.debug)"
+            echo "## Test key (package com.levantstudio.qirshlira.debug)"
             echo '```'
             keytool -list -v -keystore app/debug.keystore -storepass android -alias androiddebugkey | grep -E 'SHA1:|SHA256:' | sed 's/^[[:space:]]*//'
             echo '```'

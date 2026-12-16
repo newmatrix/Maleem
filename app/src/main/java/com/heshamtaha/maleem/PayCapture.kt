@@ -56,7 +56,9 @@ object PayCapture {
         return apps.optString(pkg).ifBlank { PayParser.currencyCode(raw).ifBlank { p.getString("baseCurrency", "EGP") ?: "EGP" } }
     }
 
-    fun enabled(c: Context) = prefs(c).getBoolean("on", false)
+    const val FEATURE_AVAILABLE = false
+
+    fun enabled(c: Context) = FEATURE_AVAILABLE && prefs(c).getBoolean("on", false)
 
     /** Money coming IN is only picked up when the user has accounts in the app (the web app switches this on / off). */
     fun incomingEnabled(c: Context) = prefs(c).getBoolean("incoming", false)
@@ -68,7 +70,8 @@ object PayCapture {
     fun component(c: Context) = ComponentName(c, PayListener::class.java)
 
     /** On: enable the listener component and ask Android to bind it. Off: disable it, so it is unbound. */
-    fun setEnabled(c: Context, on: Boolean) {
+    fun setEnabled(c: Context, requested: Boolean) {
+        val on = FEATURE_AVAILABLE && requested
         prefs(c).edit().putBoolean("on", on).apply()
         try {
             c.packageManager.setComponentEnabledSetting(
@@ -113,6 +116,7 @@ object PayCapture {
 
     /** Hands the waiting captures to the web app and empties the native queue (the app keeps them from then on). */
     @Synchronized fun take(c: Context): String {
+        if (!FEATURE_AVAILABLE) return "[]"
         val q = queue(c)
         prefs(c).edit().putString("queue", "[]").apply()
         try { NotificationManagerCompat.from(c).cancel(NOTIF_ID) } catch (_: Exception) { }

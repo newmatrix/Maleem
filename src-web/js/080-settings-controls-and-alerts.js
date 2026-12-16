@@ -42,10 +42,10 @@ $('#budgetSeg').onclick=e=>{const b=e.target.closest('[data-mode]');if(!b||b.dat
 $('#alert80').onchange=e=>{S.alert80=e.target.checked;save();renderSettings();toast(S.alert80?`اتفعل تنبيه ${S.alertPct}%`:`اتقفل تنبيه ${S.alertPct}%`)};
 /* Widgets and Quick Settings tile (Android only) */
 $('#wgHide').onchange=e=>{S.wgHide=e.target.checked;save();toast(S.wgHide?'المبالغ اتخفت من الويدجت':'المبالغ ظاهرة في الويدجت')};
-const wgPin=k=>{let ok=false;try{ok=!!(AB&&AB.pinWidget&&AB.pinWidget(k))}catch(e){} toast(ok?'وافق على الإضافة من الرسالة اللي ظهرتلك':'اضغط مطولًا على الشاشة الرئيسية ← الويدجت ← مليم')};
+const wgPin=k=>{let ok=false;try{ok=!!(AB&&AB.pinWidget&&AB.pinWidget(k))}catch(e){} toast(ok?'وافق على الإضافة من الرسالة اللي ظهرتلك':'اضغط مطولًا على الشاشة الرئيسية ← الويدجت ← قرش وليرة')};
 $('#wgAddS').onclick=()=>wgPin('small');
 $('#wgAddM').onclick=()=>wgPin('medium');
-$('#wgAddTile').onclick=()=>{let ok=false;try{ok=!!(AB&&AB.addTile&&AB.addTile())}catch(e){} toast(ok?'وافق على الإضافة من الرسالة اللي ظهرتلك':'اسحب الإعدادات السريعة ← أيقونة القلم ← مليم')};
+$('#wgAddTile').onclick=()=>{let ok=false;try{ok=!!(AB&&AB.addTile&&AB.addTile())}catch(e){} toast(ok?'وافق على الإضافة من الرسالة اللي ظهرتلك':'اسحب الإعدادات السريعة ← أيقونة القلم ← قرش وليرة')};
 
 /* adjustable warning percentage */
 function pctPaint(v){

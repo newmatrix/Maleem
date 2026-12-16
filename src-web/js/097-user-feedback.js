@@ -4,7 +4,7 @@ function captureCurrencyCode(raw){
   return codes[s]||s.toUpperCase();
 }
 function entryCurrencyOptions(el,cur){
-  el.innerHTML=CURRENCIES.map(c=>`<option value="${esc(c.id)}">${esc(c.id)} · ${esc(curSym(c.id))}</option>`).join('');el.value=cur||S.currency;
+  el.innerHTML=qlCurrencyChoices(cur||S.currency).map(c=>`<option value="${esc(c.id)}">${esc(c.id)} · ${esc(curSym(c.id))}</option>`).join('');el.value=cur||S.currency;
 }
 function entryOriginal(x){return x&&x.o&&!x.o.p?{a:x.o.a,c:x.o.c}:x?{a:x.amount,c:S.currency}:null}
 function entryValue(raw,cur,old){

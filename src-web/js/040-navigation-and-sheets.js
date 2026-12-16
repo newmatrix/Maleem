@@ -89,6 +89,21 @@ function go(t){
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $('#homeAv').onclick=()=>go('me');
+$('#qlQuick').addEventListener('click',e=>{
+  const b=e.target.closest('[data-ql-action]');if(!b)return;
+  switch(b.dataset.qlAction){
+    case 'expense':openSheet();break;
+    case 'income':openInSheet();break;
+    case 'transfer':openTrSheet();break;
+    case 'reports':go('reports');break;
+    case 'accounts':case 'saving':case 'budget':case 'fixed':go('me');meGo(b.dataset.qlAction);break;
+  }
+});
+if(LANG==='en'){
+  const labels={expense:'Expense',income:'Income',accounts:'Accounts',transfer:'Transfer',saving:'Goals',budget:'Budget',fixed:'Bills',reports:'Reports'};
+  $('#qlQuick').setAttribute('aria-label','Quick actions');
+  $('#qlQuick').querySelectorAll('button').forEach(b=>b.querySelector('span').textContent=labels[b.dataset.qlAction]);
+}
 $('#eyeBtn').onclick=()=>{S.hideAmt=!S.hideAmt;save();paintEye()};
 $('#meBack').onclick=()=>go('expenses');
 /* Swipe right / left to move between the main tabs. The tabs run right-to-left, so a swipe to the right opens the next one.

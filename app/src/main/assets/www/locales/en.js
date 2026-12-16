@@ -3,6 +3,14 @@ window.I18N = window.I18N || {};
 window.I18N.en = {
   "name": "English",
   "x": {
+  "اختار حساب جوجل اللي نسخك كانت بتترفع عليه، وقرش وليرة هيدوّر في فولدر": "Choose the Google account where your backups were uploaded. Qirsh & Lira will look in the folder",
+  "عشان قرش وليرة يلقط عمليات الدفع لوحده، محتاج إذن": "For Qirsh & Lira to detect payments automatically, it needs the",
+  "عندك فكرة تحسّن قرش وليرة، أو مشكلة قابلتك؟ اكتبها هنا وهتوصل للمطوّر مباشرة.": "Have a suggestion to improve Qirsh & Lira, or encountered a problem? Send it directly to the developer here.",
+  "فيه نسخة جديدة من قرش وليرة": "A new version of Qirsh & Lira is available",
+  "قرش وليرة": "Qirsh & Lira",
+  "قرش وليرة بيسجّل الأخطاء التقنية على موبايلك بس، من غير أي مبالغ أو أسماء، ومبيتبعتش لحد لوحده. لو حصلت مشكلة تقدر تنسخ التقرير وتبعته مع ملاحظتك.": "Qirsh & Lira logs technical errors locally on your phone, without amounts or names. Nothing is sent automatically. If a problem occurs, you can copy the report and send it with your feedback.",
+  "لو كتبت إيميلك هرد عليك عليه. هيتبعت معاه رقم نسخة قرش وليرة وإصدار أندرويد بس، ومفيش أي بيانات مالية بتتبعت.": "Include your email for a reply. Only the Qirsh & Lira and Android versions are attached; no financial data is sent.",
+  "🔎 قرش وليرة بيدوّر بس على رسايل الخصم والدفع اللي فيها مبلغ، وبيتجاهل الشات وأكواد التحقق (OTP). والفلوس الداخلة بيقراها بس لو ضفت حسابات في قرش وليرة، عشان يعرف الحساب ويسجّل الدخل أو التحويل بين حساباتك.": "🔎 Qirsh & Lira only looks for debit and payment messages containing an amount, and ignores chats and verification codes (OTP). It reads incoming money only when accounts have been added to Qirsh & Lira, so it can identify the account and record income or transfers between accounts.",
   "أهلاً بيك في مليم": "Welcome to Maleem",
   "سجّل مصاريفك بسهولة وتابع ميزانيتك. بياناتك بتفضل على موبايلك.": "Track your spending easily and keep an eye on your budget. Your data stays on your phone.",
   "اسمك (اختياري)": "Your name (optional)",

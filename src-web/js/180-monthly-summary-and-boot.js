@@ -1,7 +1,7 @@
 /* settings card */
 function capState(){try{return JSON.parse(AB.captureState()||'{}')}catch(e){return {}}}
 function renderCapSettings(){
-  const can=!!(AB&&AB.captureState); $('#capCard').hidden=!can; if(!can) return;
+  const can=QL_BANK_CAPTURE_ENABLED&&!!(AB&&AB.captureState); $('#capCard').hidden=!can; if(!can) return;
   const st=capState(); $('#capToggle').checked=!!st.on;
   $('#capStatus').textContent= !st.on? 'مقفولة. لما تفعّلها هنطلب منك إذن «الوصول للإشعارات» من أندرويد.'
     : st.access? '✓ شغالة. أي عملية دفع جديدة هتظهرلك في الصفحة الرئيسية عشان تأكدها.'
@@ -13,16 +13,19 @@ function renderCapSettings(){
   $('#capBlocked').innerHTML=bl.map(b=>`<div class="cap-bl"><span>${esc(str(b.name,40)||b.pkg)}</span><button type="button" class="linkbtn" style="padding:0" data-capunblock="${esc(b.pkg)}">رجّعه</button></div>`).join('');
 }
 function openCapSheet(){
+  if(!QL_BANK_CAPTURE_ENABLED)return;
   const st=capState();
   $('#capRestricted').hidden=!(st.sdk>=33); $('#capAppInfo').hidden=!(st.sdk>=33);
   openSheetEl('capSheet');
 }
 $('#capToggle').onchange=e=>{
+  if(!QL_BANK_CAPTURE_ENABLED){e.target.checked=false;return}
   if(e.target.checked){e.target.checked=false; openCapSheet(); return}
   try{AB.captureSet(false)}catch(err){}
   renderCapSettings(); toast('اتقفل التسجيل من الإشعارات');
 };
 $('#capGo').onclick=()=>{
+  if(!QL_BANK_CAPTURE_ENABLED)return;
   try{AB.captureSet(true)}catch(err){}
   askNotif(); closeSheets();
   const st=capState();
@@ -162,8 +165,8 @@ document.documentElement.classList.remove('booting');
 (function(){const r=document.documentElement; if(!r.classList.contains('splash-on')) return;
   let started=false;
   window.__splashGo=()=>{if(started) return; started=true; r.classList.add('splash-go');
-    setTimeout(()=>r.classList.add('splash-out'),760);
-    setTimeout(()=>{r.classList.remove('splash-on','splash-go','splash-out'); splashQ.splice(0).forEach(f=>{try{f()}catch(e){console.error(e)}})},1000)};
+    setTimeout(()=>r.classList.add('splash-out'),3760);
+    setTimeout(()=>{r.classList.remove('splash-on','splash-go','splash-out'); splashQ.splice(0).forEach(f=>{try{f()}catch(e){console.error(e)}})},4000)};
   setTimeout(window.__splashGo, AB?1800:60); // Android calls __splashGo itself as soon as its own splash is gone
 })();
 requestAnimationFrame(()=>setTimeout(renderRest,0));

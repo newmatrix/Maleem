@@ -1,35 +1,104 @@
 name: Build APK
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+  push:
+    branches: [qirsh-lira-v0.2]
+    paths:
+      - 'app/**'
+      - 'src-web/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'docs/CODE-MAP.md'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: read
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/qirsh-lira-v0.2'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Java 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify generated web bundle and currency converter
+        run: |
+          node tools/build-www.cjs --check
+          node tests/syria-pilot.cjs
+          node tests/qirsh-ui.cjs
+          node tools/code-map.cjs --check
+          node tools/build-locales.cjs --check
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Build APK
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install persistent test signing key
+        env:
+          TEST_KEYSTORE_BASE64: ${{ secrets.QIRSH_TEST_KEYSTORE_BASE64 }}
+          TEST_CERT_SHA256: ${{ secrets.QIRSH_TEST_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TEST_KEYSTORE_BASE64" ] || [ -z "$TEST_CERT_SHA256" ]; then
+            echo "::error::Persistent test signing key and certificate fingerprint must be configured. Refusing to produce an incompatible APK."
+            exit 1
+          fi
+          [[ "$TEST_CERT_SHA256" =~ ^[[:xdigit:]]{64}$ ]] || { echo "::error::Invalid certificate fingerprint format"; exit 1; }
+          umask 077
+          KS="$RUNNER_TEMP/qirsh-test-signing.keystore"
+          printf '%s' "$TEST_KEYSTORE_BASE64" | base64 --decode > "$KS"
+          ACTUAL=$(keytool -exportcert -keystore "$KS" -storetype JKS -storepass android -alias androiddebugkey | sha256sum | cut -d ' ' -f 1)
+          if [ "${ACTUAL,,}" != "${TEST_CERT_SHA256,,}" ]; then
+            echo "::error::Stored keystore certificate does not match the configured fingerprint"
+            exit 1
+          fi
+          echo "QIRSH_TEST_KEYSTORE_FILE=$KS" >> "$GITHUB_ENV"
+      - name: Build offline test APK
         env:
           VERSION_CODE: ${{ github.run_number }}
+          VERSION_NAME: '0.2.0-test'
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          ./gradlew clean assembleDebug --no-daemon --no-build-cache
+      - name: Verify APK isolation
+        env:
+          TEST_CERT_SHA256: ${{ secrets.QIRSH_TEST_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          APK=$(find app/build/outputs/apk/debug -name '*.apk' -print -quit)
+          test -n "$APK"
+          AAPT=$(find "$ANDROID_HOME/build-tools" -type f -name aapt | sort -V | tail -1)
+          test -x "$AAPT"
+          "$AAPT" dump badging "$APK" | grep -F "package: name='com.levantstudio.qirshlira.debug'"
+          "$AAPT" dump permissions "$APK" > "$RUNNER_TEMP/apk-permissions.txt"
+          cat "$RUNNER_TEMP/apk-permissions.txt"
+          if grep -Eq 'android.permission.(INTERNET|REQUEST_INSTALL_PACKAGES)' "$RUNNER_TEMP/apk-permissions.txt"; then
+            echo 'Unexpected network or APK installation permission'
+            exit 1
+          fi
+          SIGNER="$(dirname "$AAPT")/apksigner"
+          test -x "$SIGNER"
+          mkdir -p "$RUNNER_TEMP/qirsh-test"
+          cp "$APK" "$RUNNER_TEMP/qirsh-test/Qirsh-Lira-0.2.0-test.apk"
+          "$SIGNER" verify --verbose --print-certs "$APK" | tee "$RUNNER_TEMP/qirsh-test/signature.txt"
+          ACTUAL=$(sed -n 's/.*certificate SHA-256 digest: //p' "$RUNNER_TEMP/qirsh-test/signature.txt" | head -n 1)
+          if [ "${ACTUAL,,}" != "${TEST_CERT_SHA256,,}" ]; then
+            echo "::error::APK signer does not match the pinned test certificate"
+            exit 1
+          fi
+          cp "$RUNNER_TEMP/apk-permissions.txt" "$RUNNER_TEMP/qirsh-test/permissions.txt"
+          (cd "$RUNNER_TEMP/qirsh-test" && sha256sum Qirsh-Lira-0.2.0-test.apk > SHA256SUMS.txt)
+          echo "Internal test APK only. Persistent test certificate verified; separate production signing required." >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove temporary private signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/qirsh-test-signing.keystore"
+      - uses: actions/upload-artifact@v4
         with:
-          name: Maleem-APK
-          path: app/build/outputs/apk/debug/*.apk
+          name: Qirsh-Lira-Test-APK
+          path: ${{ runner.temp }}/qirsh-test/
+          if-no-files-found: error
+          retention-days: 7

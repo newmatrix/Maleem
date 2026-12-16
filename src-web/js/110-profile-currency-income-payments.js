@@ -97,8 +97,8 @@ function renderMe(){
 function applyCurrency(){document.querySelectorAll('.cur').forEach(e=>e.textContent=CS())}
 function fillCurSelects(){
   const cs=$('#currencySel'); if(!cs) return; const v=cs.value;
-  cs.innerHTML=CURRENCIES.map(c=>`<option value="${esc(c.id)}">${esc(c.n)} (${esc(c.s)})</option>`).join('')+'<option value="__more">＋ عملة تانية…</option>';
-  cs.value=CURRENCIES.some(c=>c.id===v)?v:S.currency;
+  cs.innerHTML=qlCurrencyChoices(S.currency).map(c=>`<option value="${esc(c.id)}">${esc(c.n)} (${esc(c.s)})</option>`) .join('')+(QL_OTHER_CURRENCIES_ENABLED?'<option value="__more">＋ عملة تانية…</option>':'');
+  cs.value=qlCurrencyChoices(S.currency).some(c=>c.id===v)?v:S.currency;
 }
 fillCurSelects();
 /* the "other currency" picker: only currencies that have a real rate in rates.json */
@@ -106,6 +106,7 @@ fillCurSelects();
    like SYP is always there. If no rate is published for it, the person types today's dollar rate (see curAsk). */
 const WORLD_CUR='AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG'.split(' ');
 function curPool(){
+  if(!QL_OTHER_CURRENCIES_ENABLED)return [];
   const r=(RT.data&&RT.data.rates)||{};
   return WORLD_CUR.filter(c=>!CUR_SKIP.has(c)&&!CURRENCIES.some(x=>x.id===c))
     .map(c=>({id:c,ar:curNameAr(c),en:curNameEn(c),own:!!RT.data&&!(+r[c]>0)&&!(manRate(c)>0)})).sort((a,b)=>a.ar.localeCompare(b.ar,'ar'));
@@ -117,6 +118,7 @@ function curAddPaint(){
   $('#curAddMsg').textContent= !all.length? 'مفيش عملات تانية متاحة' : !hit.length? 'مفيش عملة بالاسم ده. جرّب الكود (زي TRY) أو اسم تاني' : hit.length>80? 'اكتب أكتر عشان تضيّق القايمة' : '';
 }
 function openCurAdd(){
+  if(!QL_OTHER_CURRENCIES_ENABLED)return;
   $('#curAddQ').value=''; $('#curAddList').innerHTML=''; $('#curAddMsg').textContent='';
   rateFor('USD','EGP'); // loads the saved copy of the rates, if there is one
   openSheetEl('curAddSheet'); curAddPaint();
@@ -168,6 +170,7 @@ function curManPaint(){
 $('#curMan').addEventListener('input',curManPaint);
 function curAsk(to){
   const from=S.currency; if(!to||to===from) return;
+  if(!qlCurrencyChoices(from).some(c=>c.id===to)){$('#currencySel').value=from;return}
   const back=()=>{$('#currencySel').value=S.currency};
   if(!curHasMoney()){S.currency=to;save();applyCurrency();renderAll();toast('العملة بقت '+CUR_NAME(to));return} // nothing to convert yet
   const bl=curSharedBlock();
@@ -291,12 +294,12 @@ function renderPayReport(list,total){
     ids.map(id=>{const m=PAY[id], pct=by[id]/total*100;
       return `<div class="pay-rep"><div class="ico">${esc(m.e)}</div><div class="txt"><div class="row"><span>${esc(payLabel(m))}</span><span>${money(by[id])} <small>${CS()} · ${Math.round(pct)}%</small></span></div><div class="pbar"><i style="width:${pct}%"></i></div></div></div>`}).join('');
 }
-function payLabel(x){return PAYS.some(p=>p.id===x.id&&p.name===x.name)?TX(x.name):x.name}
+function payLabel(x){if(LANG==='en'&&x.id==='shamcash'&&x.name==='شام كاش')return 'Sham Cash';if(LANG==='en'&&x.id==='syriatelcash'&&x.name==='سيريتل كاش')return 'Syriatel Cash';return PAYS.some(p=>p.id===x.id&&p.name===x.name)?TX(x.name):x.name}
 const PAY_EMOJIS=['💵','💳','📲','👛','🏦','💰','🪙','📱','🧾','💸','🏧','🎟️'];
 function renderPayList(){
   const counts={}; S.expenses.forEach(x=>{const k=payOf(x); counts[k]=(counts[k]||0)+1});
-  {const n=S.pays.length; $('#payCount').textContent= n===1?'طريقة واحدة': n===2?'طريقتين': n<=10? n+' طرق' : n+' طريقة';}
-  $('#payList').innerHTML=S.pays.map(x=>`<div class="pay-cell${x.id===S.lastPay?' def':''}" data-defpay="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.name)}${x.id===S.lastPay?' (الافتراضية)':''}، ${counts[x.id]||0} مصروف. دوسة مطولة للتعديل أو الحذف"><span class="pe">${esc(x.e)}</span><span class="pn">${esc(payLabel(x))}<small>${x.id===S.lastPay?'الافتراضية · ':''}${counts[x.id]?counts[x.id]+' مصروف':'مفيش مصاريف لسه'}</small></span><span class="pr" aria-hidden="true">✓</span><button class="more" type="button" data-obmore="pay:${esc(x.id)}" aria-label="خيارات ${esc(x.name)}" aria-haspopup="menu" aria-expanded="false">${ICON_MORE}</button></div>`).join('');
+  {const n=qlPayChoices().length; $('#payCount').textContent= n===1?'طريقة واحدة': n===2?'طريقتين': n<=10? n+' طرق' : n+' طريقة';}
+  $('#payList').innerHTML=qlPayChoices().map(x=>`<div class="pay-cell${x.id===S.lastPay?' def':''}" data-defpay="${esc(x.id)}" role="button" tabindex="0" aria-label="${esc(x.name)}${x.id===S.lastPay?' (الافتراضية)':''}، ${counts[x.id]||0} مصروف. دوسة مطولة للتعديل أو الحذف"><span class="pe">${esc(x.e)}</span><span class="pn">${esc(payLabel(x))}<small>${x.id===S.lastPay?'الافتراضية · ':''}${counts[x.id]?counts[x.id]+' مصروف':'مفيش مصاريف لسه'}</small></span><span class="pr" aria-hidden="true">✓</span><button class="more" type="button" data-obmore="pay:${esc(x.id)}" aria-label="خيارات ${esc(x.name)}" aria-haspopup="menu" aria-expanded="false">${ICON_MORE}</button></div>`).join('');
 }
 let lpTimer=null, lpFired=false, lpX=0, lpY=0;
 const lpClear=()=>{clearTimeout(lpTimer);lpTimer=null};
@@ -308,7 +311,7 @@ $('#payList').addEventListener('contextmenu',e=>{const c=e.target.closest('.pay-
 $('#payList').addEventListener('click',e=>{if(lpFired){e.stopPropagation();e.preventDefault();setTimeout(()=>{lpFired=false},0)}},true);
 $('#payList').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const c=e.target.closest('.pay-cell'); if(c){e.preventDefault(); c.click()}} else if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const c=e.target.closest('.pay-cell'); if(c){e.preventDefault(); openMenu(c,'pay',c.dataset.defpay)}}});
 document.addEventListener('click',e=>{const r=e.target.closest('[data-defpay]'); if(!r||e.target.closest('.more')) return;
-  if(S.lastPay===r.dataset.defpay) return; S.lastPay=r.dataset.defpay; save(); renderPayList(); toast(PAY[S.lastPay].name+' بقت الافتراضية')});
+  if(r.dataset.defpay==='instapay'||S.lastPay===r.dataset.defpay) return; S.lastPay=r.dataset.defpay; save(); renderPayList(); toast(PAY[S.lastPay].name+' بقت الافتراضية')});
 function openPayForm(id){
   const x=id? S.pays.find(p=>p.id===id):null;
   openForm({title:x?'تعديل طريقة الدفع':'طريقة دفع جديدة', save:x?'حفظ التعديل':'إضافة',

@@ -1,7 +1,7 @@
 name: Web regression tests
 on:
   push:
-    branches: [main]
+    branches: [main, qirsh-lira-v0.2]
   pull_request:
   workflow_dispatch:
 permissions:
@@ -16,44 +16,88 @@ jobs:
           node-version: '22'
       - run: npm install --prefix tests --ignore-scripts
       - run: node tools/build-www.cjs --check
+      - run: node tests/syria-pilot.cjs
+      - run: node tests/qirsh-ui.cjs
       - run: node tools/code-map.cjs --check
       - run: node tools/build-locales.cjs --check
       - run: npx --prefix tests playwright install --with-deps chromium
-      - run: node tests/regression.cjs
-      - run: node tests/full-audit.cjs
-      - run: node tests/journeys.cjs
-      - run: node tests/language-dialogs.cjs
-      - run: node tests/layout-static.cjs
-      - run: node tests/floating-actions.cjs
-      - run: node tests/income-funding.cjs
-      - run: node tests/funding-capsule.cjs
-      - run: node tests/restore-recurring.cjs
-      - run: node tests/review-plan-bug.cjs
-      - run: node tests/account-menu.cjs
-      - run: node tests/expense-time.cjs
-      - run: node tests/expense-filters.cjs
-      - run: node tests/home-month.cjs
-      - run: node tests/category-report.cjs
-      - run: node tests/recurrence-expanded.cjs
-      - run: node tests/debt-currency.cjs
-      - run: node tests/income-history.cjs
-      - run: node tests/post-review-fixes.cjs
-      - run: node tests/home-chips.cjs
-      - run: node tests/nudge.cjs
-      - run: node tests/trash.cjs
-      - run: node tests/error-log.cjs
-      - run: node tests/backup-encrypt.cjs
-      - run: node tests/money-sum.cjs
-      - run: node tests/search-sheet.cjs
-      - run: node tests/quick-wins.cjs
-      - run: node tests/upcoming-income.cjs
-      - run: node tests/refund-log.cjs
-      - run: node tests/installment-every.cjs
-      - run: node tests/capture-currency.cjs
-      - run: node tests/shortcuts.cjs
-      - run: node tests/feedback.cjs
-      - run: node tests/i18n-coverage.cjs
-      - run: node tests/lint.cjs
+      - name: Render Qirsh UI and capture screenshots
+        run: node tests/qirsh-visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qirsh-visual-evidence
+          path: tests/visual-results/
+      - if: ${{ !cancelled() }}
+        run: node tests/regression.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/full-audit.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/journeys.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/language-dialogs.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/layout-static.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/floating-actions.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/income-funding.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/funding-capsule.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/restore-recurring.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/review-plan-bug.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/account-menu.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/expense-time.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/expense-filters.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/home-month.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/category-report.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/recurrence-expanded.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/debt-currency.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/income-history.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/post-review-fixes.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/home-chips.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/nudge.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/trash.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/error-log.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/backup-encrypt.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/money-sum.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/search-sheet.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/quick-wins.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/upcoming-income.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/refund-log.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/installment-every.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/capture-currency.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/shortcuts.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/feedback.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/i18n-coverage.cjs
+      - if: ${{ !cancelled() }}
+        run: node tests/lint.cjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

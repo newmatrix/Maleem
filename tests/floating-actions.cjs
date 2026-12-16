@@ -14,7 +14,11 @@ const results=[];
   await p.addInitScript(lang=>{localStorage.setItem('maleem.v1',JSON.stringify({onboarded:true,lang,theme:'light',profile:{name:'تجربة'},currency:'EGP',budget:12000,expenses:[]}));sessionStorage.setItem('maleem.splashed','1');window.voiceCalls=0;window.AndroidBridge={startVoice:()=>window.voiceCalls++,cancelVoice:()=>{},takeCaptures:()=>'[]',captureState:()=>'{"on":false}',updateState:()=>'{"enabled":false}',ratesState:()=>'{}',syncWidget:()=>{},syncReminders:()=>{},captureIncoming:()=>{},setBars:()=>{},setSecure:()=>{},haptic:()=>{}}},lang);
   try{
    await p.goto('http://maleem.test/');await p.waitForFunction(()=>!!window.peekTest);
-   const edge=Math.max(0,(width-520)/2);
+   const app=await p.locator('.app').boundingBox();
+   const expectedWidth=Math.min(width,width>=760?960:520);
+   assert(Math.abs(app.width-expectedWidth)<1,'App width must match the responsive layout');
+   assert(Math.abs(app.x-(width-expectedWidth)/2)<1,'App must stay centered');
+   const edge=app.x;
    async function tap(id){const r=await p.locator(id).boundingBox();await p.mouse.click(Math.max(edge+10,r.x+10),r.y+r.height/2)}
    async function folded(){assert.equal(await p.locator('html').evaluate(e=>e.classList.contains('fab-awake')),false);for(const id of ['#fab','#micFab']){const r=await p.locator(id).boundingBox();assert(Math.abs(r.x+r.width/2-edge)<1);assert.equal(await p.locator(id).evaluate(e=>getComputedStyle(e).opacity),'0.38')}}
    await folded();
